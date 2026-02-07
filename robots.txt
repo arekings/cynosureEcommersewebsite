@@ -1,0 +1,53 @@
+# robots.txt for Cynosure Market
+# This file tells search engine crawlers which pages to crawl and which to ignore
+
+# Allow all crawlers
+User-agent: *
+
+# Disallow admin and private areas
+Disallow: /admin_page/
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /config.php
+Disallow: /database.php
+Disallow: /auth-config.php
+Disallow: /email-config.php
+Disallow: /mpesa-config.php
+Disallow: /shipping-config.php
+Disallow: /seo-config.php
+Disallow: /error_log
+Disallow: /composer.json
+Disallow: /composer.lock
+Disallow: /*.sql
+Disallow: /*.md
+Disallow: /*.zip
+
+# Disallow test files
+Disallow: /test_
+Disallow: /check_
+Disallow: /debug-
+Disallow: /fix_
+
+# Disallow authentication pages (optional - remove if you want them indexed)
+Disallow: /login.php
+Disallow: /register.php
+Disallow: /forgot-password.php
+Disallow: /reset-password.php
+
+# Disallow cart and checkout (optional - remove if you want them indexed)
+Disallow: /cart.php
+Disallow: /checkout.php
+Disallow: /checkout-process.php
+
+# Allow important pages
+Allow: /products.php
+Allow: /product-detail.php
+Allow: /about.php
+Allow: /contact.php
+Disallow: /services.php
+
+# Sitemap location
+Sitemap: https://cynosureventures.co.ke/sitemap.php
+
+# Crawl-delay (optional - adjust based on server capacity)
+# Crawl-delay: 1

@@ -1,0 +1,22 @@
+RewriteEngine On
+RewriteBase /admin/
+
+# Exclude admin_page directory from URL rewriting
+RewriteRule ^admin_page/ - [L]
+
+# Exclude specific files from URL rewriting
+RewriteRule ^(login\.php|register\.php|profile\.php|cart\.php|about\.php|contact\.php|services\.php|products\.php|checkout\.php|orders\.php|wallet\.php|addresses\.php|track-order\.php|product-detail\.php|order-details\.php|order-success\.php|forgot-password\.php|reset-password\.php)$ - [L]
+
+# Remove index.php from URL
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?/$1 [L]
+
+# Ensure index.php is default
+DirectoryIndex index.php
+
+# Prevent access to .htaccess
+<Files .htaccess>
+    Order Allow,Deny
+    Deny from all
+</Files>

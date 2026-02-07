@@ -1,0 +1,289 @@
+[10-Jan-2026 16:56:41 UTC] M-Pesa Access Token Error: HTTP 400 - Failed to get access token
+[10-Jan-2026 16:56:41 UTC] Response: 
+[10-Jan-2026 16:58:13 UTC] M-Pesa Access Token Error: HTTP 400 - Failed to get access token
+[10-Jan-2026 16:58:13 UTC] Response: 
+[10-Jan-2026 17:00:18 UTC] M-Pesa STK Request: {"BusinessShortCode":"174379","Password":"MTc0Mzc5YmZiMjc5ZjlhYTliZGJjZjE1OGU5N2RkNzFhNDY3Y2QyZTBjODkzMDU5YjEwZjc4ZTZiNzJhZGExZWQyYzkxOTIwMjYwMTEwMTcwMDE4","Timestamp":"20260110170018","TransactionType":"CustomerPayBillOnline","Amount":10,"PartyA":"254718910891","PartyB":"174379","PhoneNumber":"254718910891","CallBackURL":"https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php","AccountReference":"ORD-20260110","TransactionDesc":"Payment for o"}
+[10-Jan-2026 17:00:19 UTC] M-Pesa STK Response (200): {
+            "MerchantRequestID":"8c6d-43ae-8f7a-d4ee8ff6f8401458",
+            "CheckoutRequestID":"ws_CO_10012026200019064718910891",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:03:21 UTC] M-Pesa Access Token Error: HTTP 400 - Failed to get access token
+[10-Jan-2026 17:03:21 UTC] Response: 
+[10-Jan-2026 17:11:19 UTC] M-Pesa Access Token Error: HTTP 400 - Failed to get access token
+[10-Jan-2026 17:11:19 UTC] Response: 
+[10-Jan-2026 17:15:53 UTC] M-Pesa Access Token Error: HTTP 400 - Failed to get access token
+[10-Jan-2026 17:15:53 UTC] Response: 
+[10-Jan-2026 17:28:16 UTC] M-Pesa Configuration Loaded:
+[10-Jan-2026 17:28:16 UTC] Environment: live
+[10-Jan-2026 17:28:16 UTC] Site URL: https://cynosureventures.co.ke/
+[10-Jan-2026 17:28:16 UTC] Callback URL: https://cynosureventures.co.ke//mpesa-callback.php
+[10-Jan-2026 17:28:16 UTC] Current URL: https://cynosureventures.co.ke
+[10-Jan-2026 17:28:16 UTC] Formatting phone: +254718910891
+[10-Jan-2026 17:28:16 UTC] After removing non-digits: 254718910891
+[10-Jan-2026 17:28:16 UTC] Valid phone format: 254718910891
+[10-Jan-2026 17:28:16 UTC] Initiating STK Push:
+[10-Jan-2026 17:28:16 UTC] Phone: 254718910891
+[10-Jan-2026 17:28:16 UTC] Amount: 10
+[10-Jan-2026 17:28:16 UTC] Reference: ORD-20260110-69628C30CF52D
+[10-Jan-2026 17:28:16 UTC] Description: Payment for order ORD-20260110-69628C30CF52D
+[10-Jan-2026 17:28:16 UTC] Environment: live
+[10-Jan-2026 17:28:16 UTC] Formatting phone: 254718910891
+[10-Jan-2026 17:28:16 UTC] After removing non-digits: 254718910891
+[10-Jan-2026 17:28:16 UTC] Valid phone format: 254718910891
+[10-Jan-2026 17:28:16 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:28:16 UTC] Getting access token from: https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+[10-Jan-2026 17:28:16 UTC] Credentials length: 48:64
+[10-Jan-2026 17:28:17 UTC] Access Token Response Code: 200
+[10-Jan-2026 17:28:17 UTC] Access token obtained successfully, expires in 1 hour
+[10-Jan-2026 17:28:17 UTC] Timestamp: 20260110172817
+[10-Jan-2026 17:28:17 UTC] Shortcode: 3573717
+[10-Jan-2026 17:28:17 UTC] Password (first 20 chars): MzU3MzcxNzVkOThjNzdi...
+[10-Jan-2026 17:28:17 UTC] STK Push Request Data:
+[10-Jan-2026 17:28:17 UTC] {
+    "BusinessShortCode": "3573717",
+    "Password": "MzU3MzcxNzVkOThjNzdiNjZjOGFhMGNhYWJiNzllZmFjMjNlYWU1ZWY4OGM3NWNmYmMwM2YxZTJjZTk1MTBiODY4ZDY0MzcyMDI2MDExMDE3MjgxNw==",
+    "Timestamp": "20260110172817",
+    "TransactionType": "CustomerPayBillOnline",
+    "Amount": 10,
+    "PartyA": "254718910891",
+    "PartyB": "3573717",
+    "PhoneNumber": "254718910891",
+    "CallBackURL": "https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php",
+    "AccountReference": "ORD-20260110",
+    "TransactionDesc": "Payment for o"
+}
+[10-Jan-2026 17:28:17 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:28:17 UTC] STK Push URL: https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+[10-Jan-2026 17:28:18 UTC] STK Push Response Code: 200
+[10-Jan-2026 17:28:18 UTC] STK Push Response: {
+            "MerchantRequestID":"4839-49d6-b7e7-b30c91d4a95d1546922",
+            "CheckoutRequestID":"ws_CO_10012026202818467718910891",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:28:18 UTC] STK Push Success:
+[10-Jan-2026 17:28:18 UTC] CheckoutRequestID: ws_CO_10012026202818467718910891
+[10-Jan-2026 17:28:18 UTC] MerchantRequestID: 4839-49d6-b7e7-b30c91d4a95d1546922
+[10-Jan-2026 17:28:18 UTC] CustomerMessage: Success. Request accepted for processing
+[10-Jan-2026 17:30:07 UTC] M-Pesa Configuration Loaded:
+[10-Jan-2026 17:30:07 UTC] Environment: live
+[10-Jan-2026 17:30:07 UTC] Site URL: https://cynosureventures.co.ke/
+[10-Jan-2026 17:30:07 UTC] Callback URL: https://cynosureventures.co.ke//mpesa-callback.php
+[10-Jan-2026 17:30:07 UTC] Current URL: https://cynosureventures.co.ke
+[10-Jan-2026 17:30:07 UTC] Formatting phone: +254705622071
+[10-Jan-2026 17:30:07 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:30:07 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:30:07 UTC] Initiating STK Push:
+[10-Jan-2026 17:30:07 UTC] Phone: 254705622071
+[10-Jan-2026 17:30:07 UTC] Amount: 10
+[10-Jan-2026 17:30:07 UTC] Reference: ORD-20260110-69628C9FA79BE
+[10-Jan-2026 17:30:07 UTC] Description: Payment for order ORD-20260110-69628C9FA79BE
+[10-Jan-2026 17:30:07 UTC] Environment: live
+[10-Jan-2026 17:30:07 UTC] Formatting phone: 254705622071
+[10-Jan-2026 17:30:07 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:30:07 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:30:07 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:30:07 UTC] Getting access token from: https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+[10-Jan-2026 17:30:07 UTC] Credentials length: 48:64
+[10-Jan-2026 17:30:08 UTC] Access Token Response Code: 200
+[10-Jan-2026 17:30:08 UTC] Access token obtained successfully, expires in 1 hour
+[10-Jan-2026 17:30:08 UTC] Timestamp: 20260110173008
+[10-Jan-2026 17:30:08 UTC] Shortcode: 3573717
+[10-Jan-2026 17:30:08 UTC] Password (first 20 chars): MzU3MzcxNzVkOThjNzdi...
+[10-Jan-2026 17:30:08 UTC] STK Push Request Data:
+[10-Jan-2026 17:30:08 UTC] {
+    "BusinessShortCode": "3573717",
+    "Password": "MzU3MzcxNzVkOThjNzdiNjZjOGFhMGNhYWJiNzllZmFjMjNlYWU1ZWY4OGM3NWNmYmMwM2YxZTJjZTk1MTBiODY4ZDY0MzcyMDI2MDExMDE3MzAwOA==",
+    "Timestamp": "20260110173008",
+    "TransactionType": "CustomerPayBillOnline",
+    "Amount": 10,
+    "PartyA": "254705622071",
+    "PartyB": "3573717",
+    "PhoneNumber": "254705622071",
+    "CallBackURL": "https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php",
+    "AccountReference": "ORD-20260110",
+    "TransactionDesc": "Payment for o"
+}
+[10-Jan-2026 17:30:08 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:30:08 UTC] STK Push URL: https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+[10-Jan-2026 17:30:09 UTC] STK Push Response Code: 200
+[10-Jan-2026 17:30:09 UTC] STK Push Response: {
+            "MerchantRequestID":"b6bc-46ab-b791-e1ffeff38f2f4491638",
+            "CheckoutRequestID":"ws_CO_10012026203008211705622071",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:30:09 UTC] STK Push Success:
+[10-Jan-2026 17:30:09 UTC] CheckoutRequestID: ws_CO_10012026203008211705622071
+[10-Jan-2026 17:30:09 UTC] MerchantRequestID: b6bc-46ab-b791-e1ffeff38f2f4491638
+[10-Jan-2026 17:30:09 UTC] CustomerMessage: Success. Request accepted for processing
+[10-Jan-2026 17:33:30 UTC] M-Pesa Configuration Loaded:
+[10-Jan-2026 17:33:30 UTC] Environment: live
+[10-Jan-2026 17:33:30 UTC] Site URL: https://cynosureventures.co.ke/
+[10-Jan-2026 17:33:30 UTC] Callback URL: https://cynosureventures.co.ke//mpesa-callback.php
+[10-Jan-2026 17:33:30 UTC] Current URL: https://cynosureventures.co.ke
+[10-Jan-2026 17:33:30 UTC] Formatting phone: +254705622071
+[10-Jan-2026 17:33:30 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:33:30 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:33:30 UTC] Initiating STK Push:
+[10-Jan-2026 17:33:30 UTC] Phone: 254705622071
+[10-Jan-2026 17:33:30 UTC] Amount: 10
+[10-Jan-2026 17:33:30 UTC] Reference: ORD-20260110-69628D6ADBAD4
+[10-Jan-2026 17:33:30 UTC] Description: Payment for order ORD-20260110-69628D6ADBAD4
+[10-Jan-2026 17:33:30 UTC] Environment: live
+[10-Jan-2026 17:33:30 UTC] Formatting phone: 254705622071
+[10-Jan-2026 17:33:30 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:33:30 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:33:30 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:33:30 UTC] Getting access token from: https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+[10-Jan-2026 17:33:30 UTC] Credentials length: 48:64
+[10-Jan-2026 17:33:31 UTC] Access Token Response Code: 200
+[10-Jan-2026 17:33:31 UTC] Access token obtained successfully, expires in 1 hour
+[10-Jan-2026 17:33:31 UTC] Timestamp: 20260110173331
+[10-Jan-2026 17:33:31 UTC] Shortcode: 3573717
+[10-Jan-2026 17:33:31 UTC] Password (first 20 chars): MzU3MzcxNzVkOThjNzdi...
+[10-Jan-2026 17:33:31 UTC] STK Push Request Data:
+[10-Jan-2026 17:33:31 UTC] {
+    "BusinessShortCode": "3573717",
+    "Password": "MzU3MzcxNzVkOThjNzdiNjZjOGFhMGNhYWJiNzllZmFjMjNlYWU1ZWY4OGM3NWNmYmMwM2YxZTJjZTk1MTBiODY4ZDY0MzcyMDI2MDExMDE3MzMzMQ==",
+    "Timestamp": "20260110173331",
+    "TransactionType": "CustomerPayBillOnline",
+    "Amount": 10,
+    "PartyA": "254705622071",
+    "PartyB": "3573717",
+    "PhoneNumber": "254705622071",
+    "CallBackURL": "https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php",
+    "AccountReference": "ORD-20260110",
+    "TransactionDesc": "Payment for o"
+}
+[10-Jan-2026 17:33:31 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:33:31 UTC] STK Push URL: https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+[10-Jan-2026 17:33:32 UTC] STK Push Response Code: 200
+[10-Jan-2026 17:33:32 UTC] STK Push Response: {
+            "MerchantRequestID":"a312-42b6-b5d3-35f76254f3fe323838",
+            "CheckoutRequestID":"ws_CO_10012026203332357705622071",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:33:32 UTC] STK Push Success:
+[10-Jan-2026 17:33:32 UTC] CheckoutRequestID: ws_CO_10012026203332357705622071
+[10-Jan-2026 17:33:32 UTC] MerchantRequestID: a312-42b6-b5d3-35f76254f3fe323838
+[10-Jan-2026 17:33:32 UTC] CustomerMessage: Success. Request accepted for processing
+[10-Jan-2026 17:35:03 UTC] M-Pesa Configuration Loaded:
+[10-Jan-2026 17:35:03 UTC] Environment: live
+[10-Jan-2026 17:35:03 UTC] Site URL: https://cynosureventures.co.ke/
+[10-Jan-2026 17:35:03 UTC] Callback URL: https://cynosureventures.co.ke//mpesa-callback.php
+[10-Jan-2026 17:35:03 UTC] Current URL: https://cynosureventures.co.ke
+[10-Jan-2026 17:35:03 UTC] Formatting phone: +254705622071
+[10-Jan-2026 17:35:03 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:35:03 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:35:03 UTC] Initiating STK Push:
+[10-Jan-2026 17:35:03 UTC] Phone: 254705622071
+[10-Jan-2026 17:35:03 UTC] Amount: 10
+[10-Jan-2026 17:35:03 UTC] Reference: ORD-20260110-69628DC726E71
+[10-Jan-2026 17:35:03 UTC] Description: Payment for order ORD-20260110-69628DC726E71
+[10-Jan-2026 17:35:03 UTC] Environment: live
+[10-Jan-2026 17:35:03 UTC] Formatting phone: 254705622071
+[10-Jan-2026 17:35:03 UTC] After removing non-digits: 254705622071
+[10-Jan-2026 17:35:03 UTC] Valid phone format: 254705622071
+[10-Jan-2026 17:35:03 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:35:03 UTC] Getting access token from: https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+[10-Jan-2026 17:35:03 UTC] Credentials length: 48:64
+[10-Jan-2026 17:35:03 UTC] Access Token Response Code: 200
+[10-Jan-2026 17:35:03 UTC] Access token obtained successfully, expires in 1 hour
+[10-Jan-2026 17:35:03 UTC] Timestamp: 20260110173503
+[10-Jan-2026 17:35:03 UTC] Shortcode: 3573717
+[10-Jan-2026 17:35:03 UTC] Password (first 20 chars): MzU3MzcxNzVkOThjNzdi...
+[10-Jan-2026 17:35:03 UTC] STK Push Request Data:
+[10-Jan-2026 17:35:03 UTC] {
+    "BusinessShortCode": "3573717",
+    "Password": "MzU3MzcxNzVkOThjNzdiNjZjOGFhMGNhYWJiNzllZmFjMjNlYWU1ZWY4OGM3NWNmYmMwM2YxZTJjZTk1MTBiODY4ZDY0MzcyMDI2MDExMDE3MzUwMw==",
+    "Timestamp": "20260110173503",
+    "TransactionType": "CustomerPayBillOnline",
+    "Amount": 10,
+    "PartyA": "254705622071",
+    "PartyB": "3573717",
+    "PhoneNumber": "254705622071",
+    "CallBackURL": "https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php",
+    "AccountReference": "ORD-20260110",
+    "TransactionDesc": "Payment for o"
+}
+[10-Jan-2026 17:35:03 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:35:03 UTC] STK Push URL: https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+[10-Jan-2026 17:35:04 UTC] STK Push Response Code: 200
+[10-Jan-2026 17:35:04 UTC] STK Push Response: {
+            "MerchantRequestID":"9d96-4a0f-81a0-fac0a1687b129402816",
+            "CheckoutRequestID":"ws_CO_10012026203504648705622071",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:35:04 UTC] STK Push Success:
+[10-Jan-2026 17:35:04 UTC] CheckoutRequestID: ws_CO_10012026203504648705622071
+[10-Jan-2026 17:35:04 UTC] MerchantRequestID: 9d96-4a0f-81a0-fac0a1687b129402816
+[10-Jan-2026 17:35:04 UTC] CustomerMessage: Success. Request accepted for processing
+[10-Jan-2026 17:54:03 UTC] M-Pesa Configuration Loaded:
+[10-Jan-2026 17:54:03 UTC] Environment: live
+[10-Jan-2026 17:54:03 UTC] Site URL: https://cynosureventures.co.ke/
+[10-Jan-2026 17:54:03 UTC] Callback URL: https://cynosureventures.co.ke//mpesa-callback.php
+[10-Jan-2026 17:54:03 UTC] Current URL: https://cynosureventures.co.ke
+[10-Jan-2026 17:54:03 UTC] Formatting phone: +254712789477
+[10-Jan-2026 17:54:03 UTC] After removing non-digits: 254712789477
+[10-Jan-2026 17:54:03 UTC] Valid phone format: 254712789477
+[10-Jan-2026 17:54:03 UTC] Initiating STK Push:
+[10-Jan-2026 17:54:03 UTC] Phone: 254712789477
+[10-Jan-2026 17:54:03 UTC] Amount: 65
+[10-Jan-2026 17:54:03 UTC] Reference: ORD-20260110-6962923BDA56F
+[10-Jan-2026 17:54:03 UTC] Description: Payment for order ORD-20260110-6962923BDA56F
+[10-Jan-2026 17:54:03 UTC] Environment: live
+[10-Jan-2026 17:54:03 UTC] Formatting phone: 254712789477
+[10-Jan-2026 17:54:03 UTC] After removing non-digits: 254712789477
+[10-Jan-2026 17:54:03 UTC] Valid phone format: 254712789477
+[10-Jan-2026 17:54:03 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:54:03 UTC] Getting access token from: https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+[10-Jan-2026 17:54:03 UTC] Credentials length: 48:64
+[10-Jan-2026 17:54:04 UTC] Access Token Response Code: 200
+[10-Jan-2026 17:54:04 UTC] Access token obtained successfully, expires in 1 hour
+[10-Jan-2026 17:54:04 UTC] Timestamp: 20260110175404
+[10-Jan-2026 17:54:04 UTC] Shortcode: 3573717
+[10-Jan-2026 17:54:04 UTC] Password (first 20 chars): MzU3MzcxNzVkOThjNzdi...
+[10-Jan-2026 17:54:04 UTC] STK Push Request Data:
+[10-Jan-2026 17:54:04 UTC] {
+    "BusinessShortCode": "3573717",
+    "Password": "MzU3MzcxNzVkOThjNzdiNjZjOGFhMGNhYWJiNzllZmFjMjNlYWU1ZWY4OGM3NWNmYmMwM2YxZTJjZTk1MTBiODY4ZDY0MzcyMDI2MDExMDE3NTQwNA==",
+    "Timestamp": "20260110175404",
+    "TransactionType": "CustomerPayBillOnline",
+    "Amount": 65,
+    "PartyA": "254712789477",
+    "PartyB": "3573717",
+    "PhoneNumber": "254712789477",
+    "CallBackURL": "https:\/\/cynosureventures.co.ke\/\/mpesa-callback.php",
+    "AccountReference": "ORD-20260110",
+    "TransactionDesc": "Payment for o"
+}
+[10-Jan-2026 17:54:04 UTC] Using M-Pesa API URL: https://api.safaricom.co.ke (Environment: live)
+[10-Jan-2026 17:54:04 UTC] STK Push URL: https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+[10-Jan-2026 17:54:05 UTC] STK Push Response Code: 200
+[10-Jan-2026 17:54:05 UTC] STK Push Response: {
+            "MerchantRequestID":"80fa-4db3-b305-646514bb3e6e3086792",
+            "CheckoutRequestID":"ws_CO_10012026205405913712789477",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+[10-Jan-2026 17:54:05 UTC] STK Push Success:
+[10-Jan-2026 17:54:05 UTC] CheckoutRequestID: ws_CO_10012026205405913712789477
+[10-Jan-2026 17:54:05 UTC] MerchantRequestID: 80fa-4db3-b305-646514bb3e6e3086792
+[10-Jan-2026 17:54:05 UTC] CustomerMessage: Success. Request accepted for processing

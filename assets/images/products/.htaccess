@@ -1,0 +1,5 @@
+Order deny,allow
+Deny from all
+<Files ~ "\.(jpe?g|jfif|png|gif|webp)$">
+    Allow from all
+</Files>
