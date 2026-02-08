@@ -12,7 +12,7 @@ require_once 'database.php';
 header('Content-Type: application/xml; charset=utf-8');
 
 // Get base URL
-$base_url = 'https://cynosureventures.co.ke'; // Update with your actual domain
+$base_url = 'https://cynosureventures.co.ke';
 
 // Start XML output
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -38,7 +38,7 @@ foreach ($static_pages as $page) {
 
 // Dynamic product pages
 try {
-    $db = Database::getInstance();
+    $db = new Database();
     $conn = $db->getConnection();
     
     // Get all active products
@@ -65,7 +65,7 @@ try {
 
 // Category pages (if you have categories)
 try {
-    $db = Database::getInstance();
+    $db = new Database();
     $conn = $db->getConnection();
     
     // Check if categories table exists

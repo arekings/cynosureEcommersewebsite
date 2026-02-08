@@ -147,8 +147,7 @@ class EmailService
                     <p><strong>Order Number:</strong> ' . $order_data['order_number'] . '</p>
                     <p><strong>Order Date:</strong> ' . $order_data['order_date'] . '</p>
                     <p><strong>Total Amount:</strong> KES ' . number_format($order_data['total_amount'], 2) . '</p>
-                    <p><strong>Shipping:</strong> KES ' . number_format($order_data['shipping_amount'], 2) . '</p>
-                    
+                     
                     <h4 style="margin-top: 20px;">Items Ordered:</h4>
                     ' . $order_data['items_html'] . '
                 </div>
@@ -197,8 +196,7 @@ class EmailService
             - Order Number: " . $order_data['order_number'] . "
             - Order Date: " . $order_data['order_date'] . "
             - Total Amount: KES " . number_format($order_data['total_amount'], 2) . "
-            - Shipping: KES " . number_format($order_data['shipping_amount'], 2) . "
-
+ 
             WHAT'S NEXT?
             1. We'll prepare your order
             2. You'll receive shipping updates  

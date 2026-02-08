@@ -173,11 +173,11 @@ function getPaymentStatusBadge($status)
                                 <div>
                                     <h4 class="font-semibold text-gray-800"><?php echo htmlspecialchars($item['product_name']); ?></h4>
                                     <p class="text-gray-600 text-sm">Quantity: <?php echo $item['quantity']; ?></p>
-                                    <p class="text-gray-600 text-sm">KES <?php echo number_format($item['unit_price'], 2); ?> each</p>
+                                    <p class="text-gray-600 text-sm">KES <?php echo number_format($item['product_price'], 2); ?> each</p>
                                 </div>
                             </div>
                             <div class="text-right">
-                                <p class="font-semibold text-gray-800">KES <?php echo number_format($item['total_price'], 2); ?></p>
+                                <p class="font-semibold text-gray-800">KES <?php echo number_format($item['subtotal'], 2); ?></p>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -235,20 +235,6 @@ function getPaymentStatusBadge($status)
                     <div class="border-t pt-4">
                         <h3 class="font-semibold text-gray-800 mb-4">Order Total</h3>
                         <div class="space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Subtotal</span>
-                                <span class="font-semibold">KES <?php echo number_format($order['total_amount'] - $order['shipping_amount'], 2); ?></span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Shipping</span>
-                                <span class="font-semibold">
-                                    <?php if ($order['shipping_amount'] == 0): ?>
-                                        <span class="text-green-600">FREE</span>
-                                    <?php else: ?>
-                                        KES <?php echo number_format($order['shipping_amount'], 2); ?>
-                                    <?php endif; ?>
-                                </span>
-                            </div>
                             <div class="flex justify-between text-lg font-bold border-t border-gray-200 pt-2">
                                 <span>Total</span>
                                 <span>KES <?php echo number_format($order['total_amount'], 2); ?></span>

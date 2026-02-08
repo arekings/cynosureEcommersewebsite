@@ -4,13 +4,35 @@
  * Contains all SEO-related settings and functions for Cynosure Market
  */
 
-// Site Information
-define('SITE_NAME', 'Cynosure Ventures Marketplace');
-define('SITE_URL', 'https://cynosureventures.co.ke'); // Update with your actual domain
-define('SITE_DESCRIPTION', 'Cynosure Ventures Marketplace - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.');
-define('SITE_KEYWORDS', 'cynosureventures, marketplace, cynosuremarketplace, kenya marketplace, cynosureventures, sweets, order sweets, wholesale sweets, cynosure products, online shopping, e-commerce, Kenya, M-Pesa, fast delivery');
-define('SITE_AUTHOR', 'Cynosure Ventures');
-define('SITE_LOGO', SITE_URL . '/assets/images/logo.png');
+// Include config to get SITE_URL and SITE_NAME
+if (file_exists('config.php')) {
+    include_once 'config.php';
+}
+
+// SEO-specific constants (only define if not already defined)
+if (!defined('SITE_URL')) {
+    define('SITE_URL', 'https://cynosureventures.co.ke');
+}
+
+if (!defined('SITE_NAME')) {
+    define('SITE_NAME', 'Cynosure Market');
+}
+
+if (!defined('SITE_DESCRIPTION')) {
+    define('SITE_DESCRIPTION', 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.');
+}
+
+if (!defined('SITE_KEYWORDS')) {
+    define('SITE_KEYWORDS', 'cynosureventures, marketplace, cynosuremarketplace, kenya marketplace, cynosureventures, sweets, order sweets, wholesale sweets, cynosure products, online shopping, e-commerce, Kenya, M-Pesa, fast delivery');
+}
+
+if (!defined('SITE_AUTHOR')) {
+    define('SITE_AUTHOR', 'Cynosure Market');
+}
+
+if (!defined('SITE_LOGO')) {
+    define('SITE_LOGO', SITE_URL . '/assets/images/logo.png');
+}
 
 // Social Media Links
 define('FACEBOOK_URL', 'https://facebook.com/cynosureventures');

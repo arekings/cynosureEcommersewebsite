@@ -66,18 +66,23 @@ foreach ($cart_items as $item) {
                                 </div>
 
                                 <div class="flex items-center space-x-2">
-                                    <button onclick="updateQuantity(<?php echo $index; ?>, -1)" 
+                                    <button data-action="update" data-change="-1" data-index="<?php echo $index; ?>"
+                                            data-product-id="<?php echo htmlspecialchars($item['product']['id']); ?>"
+                                            data-quantity="<?php echo $item['quantity']; ?>"
                                             class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center">
                                         <i class="fas fa-minus text-sm"></i>
                                     </button>
                                     <span class="w-12 text-center font-semibold"><?php echo $item['quantity']; ?></span>
-                                    <button onclick="updateQuantity(<?php echo $index; ?>, 1)" 
+                                    <button data-action="update" data-change="1" data-index="<?php echo $index; ?>"
+                                            data-product-id="<?php echo htmlspecialchars($item['product']['id']); ?>"
+                                            data-quantity="<?php echo $item['quantity']; ?>"
                                             class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center">
                                         <i class="fas fa-plus text-sm"></i>
                                     </button>
                                 </div>
-
-                                <button onclick="removeItem(<?php echo $index; ?>)" 
+                                
+                                <button data-action="remove" data-index="<?php echo $index; ?>"
+                                        data-product-id="<?php echo htmlspecialchars($item['product']['id']); ?>"
                                         class="text-red-600 hover:text-red-700 p-2">
                                     <i class="fas fa-trash"></i>
                                 </button>
@@ -129,25 +134,25 @@ function updateQuantity(index, change) {
     const form = document.createElement('form');
     form.method = 'POST';
     form.action = 'add-to-cart.php';
-
+    
     const productId = document.createElement('input');
     productId.type = 'hidden';
     productId.name = 'product_id';
     productId.value = <?php echo json_encode($cart_items[$index]['product']['id']); ?>;
     form.appendChild(productId);
-
+    
     const quantity = document.createElement('input');
     quantity.type = 'hidden';
     quantity.name = 'quantity';
     quantity.value = <?php echo $cart_items[$index]['quantity']; ?> + change;
     form.appendChild(quantity);
-
+    
     const action = document.createElement('input');
     action.type = 'hidden';
     action.name = 'action';
     action.value = 'update';
     form.appendChild(action);
-
+    
     document.body.appendChild(form);
     form.submit();
 }
@@ -157,23 +162,97 @@ function removeItem(index) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = 'add-to-cart.php';
-
+        
         const productId = document.createElement('input');
         productId.type = 'hidden';
         productId.name = 'product_id';
         productId.value = <?php echo json_encode($cart_items[$index]['product']['id']); ?>;
         form.appendChild(productId);
-
+        
         const action = document.createElement('input');
         action.type = 'hidden';
         action.name = 'action';
         action.value = 'remove';
         form.appendChild(action);
-
+        
         document.body.appendChild(form);
         form.submit();
     }
 }
+
+// Handle AJAX requests for better user experience
+document.addEventListener('DOMContentLoaded', function() {
+    // Add event listeners to buttons for AJAX requests
+    const updateButtons = document.querySelectorAll('button[data-action="update"]');
+    const removeButtons = document.querySelectorAll('button[data-action="remove"]');
+    
+    updateButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const index = parseInt(this.getAttribute('data-index'));
+            const change = parseInt(this.getAttribute('data-change'));
+            const productId = this.getAttribute('data-product-id');
+            const currentQuantity = parseInt(this.getAttribute('data-quantity'));
+            
+            // Send AJAX request
+            const formData = new FormData();
+            formData.append('product_id', productId);
+            formData.append('quantity', currentQuantity + change);
+            formData.append('action', 'update');
+            
+            fetch('add-to-cart.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Reload page to show updated cart
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+    });
+    
+    removeButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const index = parseInt(this.getAttribute('data-index'));
+            const productId = this.getAttribute('data-product-id');
+            
+            if (confirm('Are you sure you want to remove this item from your cart?')) {
+                // Send AJAX request
+                const formData = new FormData();
+                formData.append('product_id', productId);
+                formData.append('action', 'remove');
+                
+                fetch('add-to-cart.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Reload page to show updated cart
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                });
+            }
+        });
+    });
+});
 </script>
 
 <?php include 'footer.php'; ?>

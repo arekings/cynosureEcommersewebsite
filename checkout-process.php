@@ -57,11 +57,11 @@ function prepareOrderData($order_id, $order_number, $total, $shipping, $country,
     // Build items HTML for email
     $items_html = '';
     foreach ($order_items as $item) {
-        $item_total = $item['unit_price'] * $item['quantity'];
+        $item_total = $item['product_price'] * $item['quantity'];
         $items_html .= '
             <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
                 <strong>' . $item['product_name'] . '</strong><br>
-                Quantity: ' . $item['quantity'] . ' × KES ' . number_format($item['unit_price'], 2) . ' = KES ' . number_format($item_total, 2) . '
+                Quantity: ' . $item['quantity'] . ' × KES ' . number_format($item['product_price'], 2) . ' = KES ' . number_format($item_total, 2) . '
             </div>
         ';
     }
@@ -98,6 +98,9 @@ try {
     // Generate order number
     $order_number = 'ORD-' . date('Ymd') . '-' . strtoupper(uniqid());
 
+    // Generate unique tracking number
+    $tracking_number = 'TRK-' . date('Ymd') . '-' . strtoupper(uniqid());
+
     // Prepare shipping address
     $shipping_address = json_encode([
         'first_name' => $_POST['first_name'],
@@ -112,14 +115,14 @@ try {
     ]);
 
     // Create order
-    $query = "INSERT INTO orders (order_number, user_id, total_amount, shipping_amount, payment_method, shipping_address, status, payment_status) 
-              VALUES (:order_number, :user_id, :total_amount, :shipping_amount, :payment_method, :shipping_address, 'pending', 'pending')";
+    $query = "INSERT INTO orders (order_number, tracking_number, user_id, total_amount, payment_method, shipping_address, status, payment_status)
+              VALUES (:order_number, :tracking_number, :user_id, :total_amount, :payment_method, :shipping_address, 'pending', 'pending')";
 
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':order_number', $order_number);
+    $stmt->bindParam(':tracking_number', $tracking_number);
     $stmt->bindParam(':user_id', $user['id']);
     $stmt->bindParam(':total_amount', $total);
-    $stmt->bindParam(':shipping_amount', $shipping);
     $stmt->bindParam(':payment_method', $_POST['payment_method']);
     $stmt->bindParam(':shipping_address', $shipping_address);
 
@@ -130,8 +133,9 @@ try {
     $order_id = $conn->lastInsertId();
 
     // Add order items and update stock
-    foreach ($_SESSION['cart'] as $product_id => $item) {
+    foreach ($_SESSION['cart'] as $item) {
         $product = $item['product'];
+        $product_id = $product['id'];
         $item_total = $product['price'] * $item['quantity'];
 
         // Check stock availability
@@ -146,15 +150,16 @@ try {
         }
 
         // Insert order item
-        $query = "INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
-                  VALUES (:order_id, :product_id, :quantity, :unit_price, :total_price)";
+        $query = "INSERT INTO order_items (order_id, product_id, product_name, product_price, quantity, subtotal) 
+                  VALUES (:order_id, :product_id, :product_name, :product_price, :quantity, :subtotal)";
 
         $stmt = $conn->prepare($query);
         $stmt->bindParam(':order_id', $order_id);
         $stmt->bindParam(':product_id', $product_id);
+        $stmt->bindParam(':product_name', $product['name']);
+        $stmt->bindParam(':product_price', $product['price']);
         $stmt->bindParam(':quantity', $item['quantity']);
-        $stmt->bindParam(':unit_price', $product['price']);
-        $stmt->bindParam(':total_price', $item_total);
+        $stmt->bindParam(':subtotal', $item_total);
 
         if (!$stmt->execute()) {
             throw new Exception('Failed to add order items.');
@@ -192,6 +197,11 @@ try {
         $mpesa = new Mpesa();
         $formatted_phone = $mpesa->formatPhoneNumber($_POST['phone']);
 
+        // Validate phone number format
+        if (strlen($formatted_phone) !== 12 || substr($formatted_phone, 0, 3) !== '254') {
+            throw new Exception('Invalid phone number format. Please use format: 2547XXXXXXXX or 07XXXXXXXX');
+        }
+
         $response = $mpesa->stkPush(
             $formatted_phone,
             $total,
@@ -200,18 +210,28 @@ try {
         );
 
         if (isset($response['error'])) {
-            throw new Exception('M-Pesa payment initiation failed: ' . $response['error']);
+            // Provide more detailed error messages
+            $error = $response['error'];
+            if (strpos($error, 'Invalid phone number') !== false) {
+                throw new Exception('Invalid phone number. Please ensure the phone number is registered with M-Pesa and in the correct format (2547XXXXXXXX).');
+            } elseif (strpos($error, 'access token') !== false) {
+                throw new Exception('Payment system error. Please try again later or contact support.');
+            } else {
+                throw new Exception('M-Pesa payment initiation failed: ' . $error);
+            }
         }
 
         if (isset($response['ResponseCode']) && $response['ResponseCode'] == '0') {
             // Store M-Pesa transaction
-            $query = "INSERT INTO mpesa_transactions (order_id, merchant_request_id, checkout_request_id) 
-                      VALUES (:order_id, :merchant_request_id, :checkout_request_id)";
+            $query = "INSERT INTO mpesa_transactions (order_id, merchant_request_id, checkout_request_id, phone_number, amount) 
+                      VALUES (:order_id, :merchant_request_id, :checkout_request_id, :phone_number, :amount)";
 
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':order_id', $order_id);
             $stmt->bindParam(':merchant_request_id', $response['MerchantRequestID']);
             $stmt->bindParam(':checkout_request_id', $response['CheckoutRequestID']);
+            $stmt->bindParam(':phone_number', $formatted_phone);
+            $stmt->bindParam(':amount', $total);
 
             if (!$stmt->execute()) {
                 throw new Exception('Failed to save M-Pesa transaction.');
@@ -225,12 +245,40 @@ try {
 
             $_SESSION['mpesa_checkout_id'] = $response['CheckoutRequestID'];
             $_SESSION['order_number'] = $order_number;
+            $_SESSION['mpesa_phone'] = $formatted_phone;
+            $_SESSION['mpesa_amount'] = $total;
 
             // Show M-Pesa prompt page
             header('Location: mpesa-prompt.php');
             exit;
         } else {
-            throw new Exception('M-Pesa payment failed: ' . ($response['errorMessage'] ?? 'Unknown error'));
+            // Handle specific M-Pesa error codes
+            $errorCode = $response['ResponseCode'] ?? '';
+            $errorMessage = $response['ResponseDescription'] ?? $response['errorMessage'] ?? 'Unknown error';
+            
+            $userFriendlyMessage = 'M-Pesa payment failed: ';
+            
+            switch ($errorCode) {
+                case '1':
+                    $userFriendlyMessage .= 'Insufficient funds in your M-Pesa account.';
+                    break;
+                case '1032':
+                    $userFriendlyMessage .= 'Payment request was cancelled. Please try again.';
+                    break;
+                case '1037':
+                    $userFriendlyMessage .= 'Payment request timed out. Please check your phone and try again.';
+                    break;
+                case '2001':
+                    $userFriendlyMessage .= 'Invalid phone number. Please ensure the phone number is registered with M-Pesa.';
+                    break;
+                case '2006':
+                    $userFriendlyMessage .= 'Phone number not registered for M-Pesa. Please use a different number.';
+                    break;
+                default:
+                    $userFriendlyMessage .= $errorMessage;
+            }
+            
+            throw new Exception($userFriendlyMessage);
         }
     } elseif ($_POST['payment_method'] === 'wallet') {
         // Process wallet payment

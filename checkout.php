@@ -74,6 +74,22 @@ include 'header.php';
         <h1 class="text-3xl font-bold text-gray-800">Checkout</h1>
     </div>
 
+    <?php if (isset($_SESSION['error'])): ?>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-circle text-red-600 mr-3"></i>
+                <div class="flex-1">
+                    <p class="text-red-800 font-medium">Error</p>
+                    <p class="text-red-700 text-sm"><?php echo htmlspecialchars($_SESSION['error']); ?></p>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" class="text-red-600 hover:text-red-800">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <?php unset($_SESSION['error']); ?>
+    <?php endif; ?>
+
     <div class="flex flex-col lg:flex-row gap-8">
         <!-- Checkout Form -->
         <div class="lg:w-2/3">
@@ -103,9 +119,17 @@ include 'header.php';
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
-                            <input type="tel" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>" required
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Phone Number *
+                                <span class="text-xs text-blue-600 font-normal ml-2">(Used for M-Pesa payment)</span>
+                            </label>
+                            <input type="tel" name="phone" id="phone-input" value="<?php echo htmlspecialchars($user['phone']); ?>" required
+                                placeholder="e.g., 0712345678 or 254712345678"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <p class="text-xs text-gray-500 mt-1">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Enter the phone number registered with M-Pesa. You'll receive a payment prompt on this number.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -157,7 +181,7 @@ include 'header.php';
                     <h2 class="text-xl font-semibold mb-4">Payment Method</h2>
                     <div class="space-y-3">
                         <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 payment-method">
-                            <input type="radio" name="payment_method" value="mpesa" checked class="text-blue-600 focus:ring-blue-500">
+                            <input type="radio" name="payment_method" value="mpesa" checked class="text-blue-600 focus:ring-blue-500" onchange="toggleMpesaInfo()">
                             <span class="ml-3 flex-1">
                                 <span class="font-medium">M-Pesa</span>
                                 <p class="text-sm text-gray-500">Pay securely with M-Pesa</p>
@@ -165,8 +189,30 @@ include 'header.php';
                             <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/M-PESA_LOGO-01.svg" alt="M-Pesa" class="h-8 ml-4">
                         </label>
 
+                        <!-- M-Pesa Payment Info -->
+                        <div id="mpesa-info" class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-mobile-alt text-green-600 text-xl mr-3 mt-1"></i>
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-green-800 mb-2">M-Pesa Payment Process</h4>
+                                    <ol class="text-sm text-green-700 space-y-1 list-decimal list-inside">
+                                        <li>Click "Complete Order" below</li>
+                                        <li>You'll receive an M-Pesa prompt on your phone</li>
+                                        <li>Enter your M-Pesa PIN to confirm payment</li>
+                                        <li>Wait for payment confirmation</li>
+                                    </ol>
+                                    <div class="mt-3 p-2 bg-white rounded border border-green-200">
+                                        <p class="text-xs text-green-800">
+                                            <strong>Payment will be sent to:</strong> 
+                                            <span id="mpesa-phone-display"><?php echo htmlspecialchars($user['phone']); ?></span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 payment-method">
-                            <input type="radio" name="payment_method" value="card" class="text-blue-600 focus:ring-blue-500">
+                            <input type="radio" name="payment_method" value="card" class="text-blue-600 focus:ring-blue-500" onchange="toggleMpesaInfo()">
                             <span class="ml-3 flex-1">
                                 <span class="font-medium">Credit/Debit Card</span>
                                 <p class="text-sm text-gray-500">Pay with Visa, MasterCard</p>
@@ -179,7 +225,7 @@ include 'header.php';
 
                         <!-- Wallet Payment Option -->
                         <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 payment-method <?php echo !$has_sufficient_balance ? 'opacity-50' : ''; ?>">
-                            <input type="radio" name="payment_method" value="wallet" class="text-blue-600 focus:ring-blue-500" <?php echo !$has_sufficient_balance ? 'disabled' : ''; ?>>
+                            <input type="radio" name="payment_method" value="wallet" class="text-blue-600 focus:ring-blue-500" <?php echo !$has_sufficient_balance ? 'disabled' : ''; ?> onchange="toggleMpesaInfo()">
                             <span class="ml-3 flex-1">
                                 <span class="font-medium">Cynosure Wallet</span>
                                 <p class="text-sm <?php echo $has_sufficient_balance ? 'text-gray-500' : 'text-red-600'; ?>">
@@ -233,7 +279,7 @@ include 'header.php';
                 <div class="p-6">
                     <!-- Cart Items -->
                     <div class="space-y-4 mb-6">
-                        <?php foreach ($_SESSION['cart'] as $product_id => $item):
+                        <?php foreach ($_SESSION['cart'] as $item):
                             $product = $item['product'];
                             $item_total = $product['price'] * $item['quantity'];
                         ?>
@@ -308,6 +354,35 @@ include 'header.php';
 </div>
 
 <script>
+    // Toggle M-Pesa info section based on payment method
+    function toggleMpesaInfo() {
+        const mpesaRadio = document.querySelector('input[name="payment_method"][value="mpesa"]');
+        const mpesaInfo = document.getElementById('mpesa-info');
+        
+        if (mpesaRadio && mpesaInfo) {
+            if (mpesaRadio.checked) {
+                mpesaInfo.style.display = 'block';
+            } else {
+                mpesaInfo.style.display = 'none';
+            }
+        }
+    }
+
+    // Update M-Pesa phone display when phone input changes
+    document.addEventListener('DOMContentLoaded', function() {
+        const phoneInput = document.getElementById('phone-input');
+        const mpesaPhoneDisplay = document.getElementById('mpesa-phone-display');
+        
+        if (phoneInput && mpesaPhoneDisplay) {
+            phoneInput.addEventListener('input', function() {
+                mpesaPhoneDisplay.textContent = this.value || 'Not set';
+            });
+        }
+        
+        // Initialize M-Pesa info visibility
+        toggleMpesaInfo();
+    });
+
     // Update shipping fee when country changes
     function updateShippingFee() {
         const countrySelect = document.querySelector('select[name="country"]');

@@ -262,14 +262,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tracking_id'])) {
                                 </div>
                             <?php endforeach; ?>
                             <div class="border-t pt-2 mt-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Subtotal:</span>
-                                    <span class="text-gray-800">KES <?php echo number_format($order['total_amount'] - $order['shipping_amount'], 2); ?></span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Shipping:</span>
-                                    <span class="text-gray-800">KES <?php echo number_format($order['shipping_amount'], 2); ?></span>
-                                </div>
                                 <div class="flex justify-between font-semibold text-gray-800 border-t pt-2 mt-2">
                                     <span>Total:</span>
                                     <span>KES <?php echo number_format($order['total_amount'], 2); ?></span>

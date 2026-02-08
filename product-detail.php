@@ -45,7 +45,7 @@ $product_schema = [
     'mpn' => $product['id'] ?? '',
     'brand' => [
         '@type' => 'Brand',
-        'name' => 'Cynosure Ventures'
+        'name' => 'Cynosure Market'
     ],
     'offers' => [
         '@type' => 'Offer',
@@ -56,7 +56,7 @@ $product_schema = [
         'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'seller' => [
             '@type' => 'Organization',
-            'name' => 'Cynosure Ventures'
+            'name' => 'Cynosure Market'
         ]
     ],
     'aggregateRating' => [
@@ -609,6 +609,58 @@ if (!empty($product['category_name'])) {
     function addToWishlist(productId) {
         alert('Product added to wishlist!');
         // In a real implementation, you would make an AJAX call here
+    }
+
+    // Add to Cart function
+    function addToCart(productId, quantity, button) {
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Adding...';
+        button.disabled = true;
+
+        fetch('add-to-cart.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `product_id=${productId}&quantity=${quantity}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                button.innerHTML = '<i class="fas fa-check mr-1"></i> Added!';
+                button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                button.classList.add('bg-green-600');
+
+                // Update cart count in header
+                const cartCountElement = document.getElementById('cart-count');
+                if (cartCountElement) {
+                    cartCountElement.textContent = data.cart_count;
+                }
+
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    button.classList.remove('bg-green-600');
+                    button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                }, 2000);
+            } else {
+                button.innerHTML = '<i class="fas fa-times mr-1"></i> Error';
+                alert(data.message || 'Failed to add product to cart');
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            button.innerHTML = '<i class="fas fa-times mr-1"></i> Error';
+            alert('An error occurred while adding the product to cart');
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        });
     }
 
     // Review Modal Functions

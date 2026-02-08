@@ -219,8 +219,8 @@ $store_email = getSetting($conn, 'site_email', '');
                                         <?php echo htmlspecialchars($item['product_name'] ?? 'Product #' . $item['product_id']); ?>
                                     </td>
                                     <td class="border border-gray-300 px-4 py-2 text-right"><?php echo $item['quantity']; ?></td>
-                                    <td class="border border-gray-300 px-4 py-2 text-right">KES <?php echo number_format($item['unit_price'], 2); ?></td>
-                                    <td class="border border-gray-300 px-4 py-2 text-right">KES <?php echo number_format($item['total_price'], 2); ?></td>
+                                    <td class="border border-gray-300 px-4 py-2 text-right">KES <?php echo number_format($item['product_price'], 2); ?></td>
+                                    <td class="border border-gray-300 px-4 py-2 text-right">KES <?php echo number_format($item['subtotal'], 2); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

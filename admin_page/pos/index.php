@@ -451,8 +451,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_SERVER['HTTP_X_REQUESTED_W
                 'product_id' => $product['id'],
                 'product_name' => $product['name'],
                 'quantity' => $quantity,
-                'unit_price' => $price,
-                'total_price' => $total
+                'product_price' => $price,
+                'subtotal' => $total
             ];
         }
 
@@ -492,9 +492,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_SERVER['HTTP_X_REQUESTED_W
             }
 
             // Create order
-            $query = "INSERT INTO orders (order_number, total_amount, shipping_amount, 
+            $query = "INSERT INTO orders (order_number, total_amount, 
                   status, payment_status, payment_method, shipping_address, notes, source, created_at) 
-                  VALUES (:order_number, :total_amount, :shipping_amount, 
+                  VALUES (:order_number, :total_amount, 
                   :status, :payment_status, :payment_method, :shipping_address, :notes, 'pos', NOW())";
 
             $stmt = $conn->prepare($query);
@@ -510,7 +510,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_SERVER['HTTP_X_REQUESTED_W
 
             $stmt->bindParam(':order_number', $order_number);
             $stmt->bindParam(':total_amount', $total_amount);
-            $stmt->bindParam(':shipping_amount', $shipping_amount);
             $stmt->bindParam(':status', $status);
             $stmt->bindParam(':payment_status', $payment_status);
             $stmt->bindParam(':payment_method', $payment_method);
@@ -522,15 +521,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_SERVER['HTTP_X_REQUESTED_W
 
             // Add order items
             foreach ($cart_items as $item) {
-                $query = "INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
-                      VALUES (:order_id, :product_id, :quantity, :unit_price, :total_price)";
+                $query = "INSERT INTO order_items (order_id, product_id, product_name, product_price, quantity, subtotal)
+                      VALUES (:order_id, :product_id, :product_name, :product_price, :quantity, :subtotal)";
 
                 $stmt = $conn->prepare($query);
                 $stmt->bindParam(':order_id', $order_id);
                 $stmt->bindParam(':product_id', $item['product_id']);
+                $stmt->bindParam(':product_name', $item['product_name']);
+                $stmt->bindParam(':product_price', $item['product_price']);
                 $stmt->bindParam(':quantity', $item['quantity']);
-                $stmt->bindParam(':unit_price', $item['unit_price']);
-                $stmt->bindParam(':total_price', $item['total_price']);
+                $stmt->bindParam(':subtotal', $item['subtotal']);
                 $stmt->execute();
             }
 

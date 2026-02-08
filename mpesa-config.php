@@ -41,7 +41,9 @@ if (!class_exists('Mpesa')) {
             $this->environment = 'live'; // CHANGED FROM 'sandbox' TO 'live'
 
             // Callback URL - M-Pesa will send payment notifications here
-            $this->callbackUrl = SITE_URL . '/mpesa-callback.php';
+            // Remove trailing slash from SITE_URL to avoid double slashes
+            $siteUrl = rtrim(SITE_URL, '/');
+            $this->callbackUrl = $siteUrl . '/mpesa-callback.php';
 
             error_log("M-Pesa Configuration Loaded:");
             error_log("Environment: " . $this->environment);

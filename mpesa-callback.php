@@ -105,18 +105,18 @@ if (isset($callbackData['Body']['stkCallback'])) {
                     'customer_name' => $order['first_name'] . ' ' . $order['last_name'],
                     'order_date' => date('F j, Y g:i A', strtotime($order['created_at'])),
                     'total_amount' => $order['total_amount'],
-                    'shipping_amount' => $order['shipping_amount'],
+                    'shipping_amount' => 0, // Shipping is included in total_amount
                     'shipping_country' => json_decode($order['shipping_address'], true)['country'] ?? 'Kenya',
                     'items_html' => ''
                 ];
 
                 // Build items HTML for email
                 foreach ($order_items as $item) {
-                    $item_total = $item['unit_price'] * $item['quantity'];
+                    $item_total = $item['product_price'] * $item['quantity'];
                     $order_data['items_html'] .= '
                         <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
                             <strong>' . $item['name'] . '</strong><br>
-                            Quantity: ' . $item['quantity'] . ' × KES ' . number_format($item['unit_price'], 2) . ' = KES ' . number_format($item_total, 2) . '
+                            Quantity: ' . $item['quantity'] . ' × KES ' . number_format($item['product_price'], 2) . ' = KES ' . number_format($item_total, 2) . '
                         </div>
                     ';
                 }

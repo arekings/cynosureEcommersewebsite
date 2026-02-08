@@ -7,7 +7,8 @@ echo "</pre>";
 
 if (isset($_SESSION['cart'])) {
     echo "<h3>Cart Contents:</h3>";
-    foreach ($_SESSION['cart'] as $product_id => $item) {
+    foreach ($_SESSION['cart'] as $item) {
+        $product_id = $item['product']['id'];
         echo "Product ID: $product_id<br>";
         echo "Name: " . $item['product']['name'] . "<br>";
         echo "Quantity: " . $item['quantity'] . "<br>";

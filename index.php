@@ -20,9 +20,9 @@ try {
 $website_schema = [
     '@context' => 'https://schema.org',
     '@type' => 'WebSite',
-    'name' => 'Cynosure Ventures Marketplace',
+    'name' => 'Cynosure Market',
     'url' => 'https://cynosureventures.co.ke',
-    'description' => 'Cynosure Ventures Marketplace - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
+    'description' => 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
     'potentialAction' => [
         '@type' => 'SearchAction',
         'target' => 'https://cynosureventures.co.ke/products.php?search={search_term_string}',
@@ -33,10 +33,10 @@ $website_schema = [
 $organization_schema = [
     '@context' => 'https://schema.org',
     '@type' => 'Organization',
-    'name' => 'Cynosure Ventures',
+    'name' => 'Cynosure Market',
     'url' => 'https://cynosureventures.co.ke',
     'logo' => 'https://cynosureventures.co.ke/assets/images/logo.png',
-    'description' => 'Cynosure Ventures Marketplace - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
+    'description' => 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
     'sameAs' => [
         'https://facebook.com/cynosureventures',
         'https://twitter.com/cynosureventures',

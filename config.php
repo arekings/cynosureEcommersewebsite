@@ -6,11 +6,11 @@ ini_set('display_errors', 1);
 if (!defined('DB_HOST')) {
     define('DB_HOST', 'localhost');
     define('DB_NAME', 'cynosure_market');
-    define('DB_USER', 'root');
-    define('DB_PASS', '');
+    define('DB_USER', 'cynosure_Admin');
+    define('DB_PASS', 'Cynosure@2030');
 
     define('SITE_NAME', 'Cynosure Market');
-    define('SITE_URL', 'http://localhost:8080/admin');
+    define('SITE_URL', 'https://cynosureventures.co.ke/admin');
     define('ADMIN_PATH', 'admin_page/');
     define('ADMIN_BASE_URL', SITE_URL . '/admin_page/');
 

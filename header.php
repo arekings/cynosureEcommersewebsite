@@ -164,5 +164,3 @@ $seo_meta = get_seo_meta($current_page, $seo_data);
             </div>
         </div>
     </nav>
-</body>
-</html>
