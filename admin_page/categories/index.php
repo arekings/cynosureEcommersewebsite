@@ -13,6 +13,7 @@ $conn = $database->getConnection();
 
 // Handle category actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     if (isset($_POST['add_category'])) {
         $name = trim($_POST['name']);
         $description = trim($_POST['description']);
@@ -122,6 +123,7 @@ if (!empty($categories)) {
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-800 mb-4">Add New Category</h2>
                     <form method="POST" class="space-y-4">
+                <?php echo csrf_field(); ?>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Category Name *</label>
                             <input type="text" name="name" required
@@ -174,6 +176,7 @@ if (!empty($categories)) {
                                             </a>
 
                                             <form method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this category? This action cannot be undone.');">
+                <?php echo csrf_field(); ?>
                                                 <input type="hidden" name="category_id" value="<?php echo $category['id']; ?>">
                                                 <button type="submit" name="delete_category"
                                                     class="text-red-600 hover:text-red-800 px-3 py-1 border border-red-600 rounded text-sm">

@@ -86,6 +86,7 @@ function getProductImageCount($conn, $product_id)
 
 // Handle product actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     if (isset($_POST['delete_product'])) {
         $product_id = intval($_POST['product_id']);
 
@@ -343,6 +344,7 @@ $categories = getCategories($conn);
                                 </a>
 
                                 <form method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');">
+                <?php echo csrf_field(); ?>
                                     <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
                                     <button type="submit" name="delete_product"
                                         class="bg-red-600 text-white px-3 py-2 rounded text-sm hover:bg-red-700 transition-colors">

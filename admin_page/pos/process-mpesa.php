@@ -111,9 +111,9 @@ if (!$order) {
                 <!-- Header -->
                 <div class="mb-8">
                     <div class="relative w-24 h-24 mx-auto mb-6">
-                        <div class="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full animate-pulse-slow"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-sky-400 to-blue-600 rounded-full animate-pulse-slow"></div>
                         <div class="absolute inset-4 bg-white rounded-full flex items-center justify-center">
-                            <i class="fas fa-mobile-alt text-4xl bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"></i>
+                            <i class="fas fa-mobile-alt text-4xl bg-gradient-to-r from-sky-400 to-blue-600 bg-clip-text text-transparent"></i>
                         </div>
                     </div>
                     <h1 class="text-2xl font-bold text-gray-800 mb-2">Processing M-Pesa Payment</h1>
@@ -132,7 +132,7 @@ if (!$order) {
 
                     <!-- Progress Bar -->
                     <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
-                        <div id="progressBar" class="bg-gradient-to-r from-blue-400 to-purple-500 h-2 rounded-full progress-bar" style="width: 10%"></div>
+                        <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-blue-600 h-2 rounded-full progress-bar" style="width: 10%"></div>
                     </div>
                     <p id="progressText" class="text-sm text-gray-500">Initializing...</p>
                 </div>
@@ -141,7 +141,7 @@ if (!$order) {
                 <div class="space-y-4 mb-8">
                     <div class="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
                         <div class="text-sm text-gray-600 mb-1">Order Amount</div>
-                        <div class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        <div class="text-3xl font-bold bg-gradient-to-r from-sky-600 to-blue-800 bg-clip-text text-transparent">
                             KES <?php echo number_format($order['total_amount'], 2); ?>
                         </div>
                     </div>
@@ -191,8 +191,8 @@ if (!$order) {
 
                 <!-- Error Message (Hidden by default) -->
                 <div id="errorMessage" class="hidden fade-in">
-                    <div class="p-6 bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-xl mb-6">
-                        <div class="w-16 h-16 bg-gradient-to-r from-red-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div class="p-6 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-400 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
                             <i class="fas fa-times text-2xl text-white"></i>
                         </div>
                         <h3 class="text-xl font-bold text-red-800 mb-2">Payment Failed</h3>

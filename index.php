@@ -1,393 +1,183 @@
 <?php
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+/**
+ * Cynosure Ventures - Corporate landing page
+ *
+ * Presents the three operating divisions and routes visitors to the
+ * marketplace storefront.
+ */
 
-// Start output buffering to ensure redirects work correctly
-if (!ob_get_level()) {
-    ob_start();
-}
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/database.php';
 
-$page_title = "Your Trusted Online Shopping Destination";
+$page_title = 'Cynosure Ventures';
 
-try {
-    include 'header.php';
-} catch (Exception $e) {
-    die("Error loading header: " . $e->getMessage());
-}
+include __DIR__ . '/header.php';
 
-// Generate Schema.org structured data for home page
-$website_schema = [
-    '@context' => 'https://schema.org',
-    '@type' => 'WebSite',
-    'name' => 'Cynosure Market',
-    'url' => 'https://cynosureventures.co.ke',
-    'description' => 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
-    'potentialAction' => [
-        '@type' => 'SearchAction',
-        'target' => 'https://cynosureventures.co.ke/products.php?search={search_term_string}',
-        'query-input' => 'required name=search_term_string'
-    ]
+$divisions = [
+    [
+        'slug'     => 'logistics',
+        'href'     => 'logistics.php',
+        'icon'     => 'fa-truck-fast',
+        'name'     => 'Logistics',
+        'summary'  => 'Freight forwarding, warehousing and last-mile delivery across Kenya and the wider East African corridor.',
+        'points'   => ['Freight and cargo forwarding', 'Warehousing and distribution', 'Last-mile and fleet management'],
+        'tone'     => 'from-brand-700 to-brand-500',
+        'soft'     => 'bg-brand-50 text-brand-700',
+    ],
+    [
+        'slug'     => 'agriculture',
+        'href'     => 'agriculture.php',
+        'icon'     => 'fa-seedling',
+        'name'     => 'Agriculture',
+        'summary'  => 'Farm inputs, produce aggregation and market access for growers, cooperatives and processors.',
+        'points'   => ['Farm inputs and crop nutrition', 'Produce aggregation and grading', 'Supply chain and market linkage'],
+        'tone'     => 'from-emerald-700 to-emerald-500',
+        'soft'     => 'bg-emerald-50 text-emerald-700',
+    ],
+    [
+        'slug'     => 'technology',
+        'href'     => 'technology.php',
+        'icon'     => 'fa-microchip',
+        'name'     => 'Technology',
+        'summary'  => 'Digital platforms, systems integration and infrastructure services that make the other divisions run.',
+        'points'   => ['Custom software and platforms', 'Systems integration and IT support', 'Data, analytics and automation'],
+        'tone'     => 'from-sky-700 to-sky-500',
+        'soft'     => 'bg-sky-50 text-sky-700',
+    ],
 ];
 
-$organization_schema = [
-    '@context' => 'https://schema.org',
-    '@type' => 'Organization',
-    'name' => 'Cynosure Market',
-    'url' => 'https://cynosureventures.co.ke',
-    'logo' => 'https://cynosureventures.co.ke/assets/images/logo.png',
-    'description' => 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.',
-    'sameAs' => [
-        'https://facebook.com/cynosureventures',
-        'https://twitter.com/cynosureventures',
-        'https://instagram.com/cynosureventures'
-    ],
-    'contactPoint' => [
-        '@type' => 'ContactPoint',
-        'telephone' => '+254-700-000-000',
-        'contactType' => 'customer service',
-        'areaServed' => 'KE',
-        'availableLanguage' => 'English'
-    ]
+$capabilities = [
+    ['fa-diagram-project', 'Integrated operations', 'Logistics, sourcing and technology are one operation, so information and accountability flow end to end.'],
+    ['fa-shield-halved',    'Governed and audited', 'Every transaction is recorded, traceable and reviewed against a defined control framework.'],
+    ['fa-scale-balanced',   'Built to scale', 'Processes designed for volume, from a single consignment to full container movements.'],
+    ['fa-handshake',        'Partnership first', 'We work with growers, manufacturers, distributors and institutions as operating partners.'],
+];
+
+$featured = [];
+try {
+    $database = new Database();
+    $conn = $database->getConnection();
+    $featured = getFeaturedProducts($conn, 3);
+} catch (Exception $e) {
+    error_log('Landing page product fetch: ' . $e->getMessage());
+    $featured = [];
+}
+
+$stats = [
+    ['10+', 'Years of operation'],
+    ['3', 'Operating divisions'],
+    ['24/7', 'Order visibility'],
+    ['1', 'Connected supply chain'],
+];
+
+// Company imagery. The band in the hero moves these from left to right.
+$brand_marks = [
+    ['src' => 'images/logos/cynosure-1.jpg', 'alt' => 'Cynosure Ventures operation'],
+    ['src' => 'images/logos/cynosure-2.png', 'alt' => 'Cynosure Ventures brand mark'],
+    ['src' => 'images/logos/cynosure-3.png', 'alt' => 'Cynosure Ventures identity'],
 ];
 ?>
 
-<!-- Schema.org Structured Data for Home Page -->
-<script type="application/ld+json">
-<?php echo json_encode($website_schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-
-<script type="application/ld+json">
-<?php echo json_encode($organization_schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-
-<!-- Hero Section with Animated Background -->
-<section class="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800">
-    <div class="absolute inset-0 opacity-20">
-        <div class="absolute top-20 left-20 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-        <div class="absolute top-20 right-20 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-        <div class="absolute bottom-20 left-1/2 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
+<!-- Hero -->
+<section class="relative overflow-hidden bg-brand-950">
+    <div class="absolute inset-0" aria-hidden="true">
+        <div class="absolute -top-32 -right-24 w-[34rem] h-[34rem] rounded-full bg-brand-700/25 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-24 w-[30rem] h-[30rem] rounded-full bg-sky-500/15 blur-3xl"></div>
+        <div class="absolute inset-0 opacity-[0.07]" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M24 6v36M6 24h36'/%3E%3C/g%3E%3C/svg%3E&quot;)"></div>
     </div>
-    
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="flex flex-col lg:flex-row items-center gap-12">
-            <div class="lg:w-1/2 text-center lg:text-left">
-                <span class="inline-block px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white/90 text-sm font-medium mb-6">
-                    <i class="fas fa-star text-yellow-400 mr-2"></i>Kenya's #1 Online Marketplace
+
+    <!-- Company imagery, flowing behind the hero content -->
+    <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="cynosure-marquee h-full w-full">
+            <div class="cynosure-marquee-track h-full items-center">
+                <?php for ($pass = 0; $pass < 2; $pass++): ?>
+                    <div class="cynosure-marquee-group" <?php echo $pass === 1 ? 'aria-hidden="true"' : ''; ?>>
+                        <?php foreach ($brand_marks as $mark): ?>
+                            <figure class="cynosure-marquee-item">
+                                <img src="<?php echo e(asset($mark['src'])); ?>"
+                                     alt=""
+                                     loading="lazy"
+                                     class="h-full w-full object-cover">
+                            </figure>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/80 to-brand-950/25"></div>
+        <span class="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-brand-950 to-transparent"></span>
+        <span class="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-brand-950 to-transparent"></span>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+            <div>
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 ring-1 ring-white/20 text-brand-100 text-xs font-semibold uppercase tracking-widest">
+                    <i class="fas fa-circle text-[6px] text-brand-300"></i>
+                    Kenya based, East Africa focused
                 </span>
-                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-                    Shop Smart.<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">Save Big.</span>
+
+                <h1 class="hero-copy mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.08] tracking-tight">
+                    Logistics, agriculture
+                    <span class="block text-brand-300">and technology,</span>
+                    working as one.
                 </h1>
-                <p class="text-xl text-white/80 mb-8 max-w-xl">
-                    Experience seamless shopping with our innovative wallet system, real-time order tracking, and 24/7 customer support.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <a href="products.php" class="px-8 py-4 bg-white text-gray-900 rounded-full font-semibold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-2xl">
-                        <i class="fas fa-shopping-bag mr-2"></i>Start Shopping
-                    </a>
-                    <a href="track-order.php" class="px-8 py-4 bg-transparent border-2 border-white text-white rounded-full font-semibold hover:bg-white/10 transition-all">
-                        <i class="fas fa-search mr-2"></i>Track Order
-                    </a>
-                </div>
-                
-                <div class="flex items-center gap-8 mt-12 justify-center lg:justify-start">
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-white">10K+</div>
-                        <div class="text-white/60 text-sm">Happy Customers</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-white">50K+</div>
-                        <div class="text-white/60 text-sm">Products</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-white">4.9</div>
-                        <div class="text-white/60 text-sm">Rating</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="lg:w-1/2">
-                <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-white/20">
-                    <h3 class="text-2xl font-bold text-white mb-2">Track Your Order</h3>
-                    <p class="text-white/70 mb-6">Enter your tracking number to get real-time order information</p>
-                    
-                    <form action="track-order.php" method="GET">
-                        <div class="relative mb-6">
-                            <i class="fas fa-box absolute left-4 top-1/2 -translate-y-1/2 text-white/50"></i>
-                            <input type="text" name="tracking_id" placeholder="Enter your order number (e.g., ORD-2025-XXXXXX)"
-                                class="w-full pl-12 pr-4 py-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all">
-                        </div>
-                        
-                        <button type="submit" class="w-full py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl font-semibold hover:from-yellow-500 hover:to-orange-600 transition-all transform hover:scale-[1.02] shadow-lg">
-                            <i class="fas fa-search mr-2"></i>Track Order
-                        </button>
-                    </form>
-                    
-                    <div class="flex items-center justify-center gap-6 mt-8 pt-6 border-t border-white/20">
-                        <div class="flex items-center gap-2 text-white/70">
-                            <i class="fas fa-truck text-yellow-400"></i>
-                            <span class="text-sm">Fast Delivery</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-white/70">
-                            <i class="fas fa-shield-alt text-yellow-400"></i>
-                            <span class="text-sm">Secure Payment</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-white/70">
-                            <i class="fas fa-undo text-yellow-400"></i>
-                            <span class="text-sm">Easy Returns</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- Features Section -->
-<section class="py-20 bg-white">
-    <div class="container mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div class="group p-8 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-wallet text-2xl text-white"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-3">Smart Wallet</h3>
-                <p class="text-gray-600">Digital wallet for seamless transactions and exclusive rewards.</p>
-            </div>
-            
-            <div class="group p-8 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-map-marker-alt text-2xl text-white"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-3">Real-Time Tracking</h3>
-                <p class="text-gray-600">Track your orders in real-time with live updates.</p>
-            </div>
-            
-            <div class="group p-8 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-shipping-fast text-2xl text-white"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-3">Fast Delivery</h3>
-                <p class="text-gray-600">Quick and reliable delivery across Kenya.</p>
-            </div>
-            
-            <div class="group p-8 bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-headset text-2xl text-white"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-3">24/7 Support</h3>
-                <p class="text-gray-600">Round-the-clock customer support for all your needs.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Featured Products Section -->
-<section class="py-20 bg-gradient-to-b from-gray-50 to-white">
-    <div class="container mx-auto px-4">
-        <div class="text-center mb-16">
-            <span class="inline-block px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold mb-4">
-                TRENDING NOW
-            </span>
-            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Featured Products</h2>
-            <p class="text-xl text-gray-600 max-w-2xl mx-auto">Discover our handpicked selection of premium products</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <?php
-            try {
-                $database = new Database();
-                $conn = $database->getConnection();
-                $featured_products = getFeaturedProducts($conn, 6);
-            } catch (Exception $e) {
-                echo '<div class="col-span-full bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded">';
-                echo 'Error loading products: ' . htmlspecialchars($e->getMessage());
-                echo '</div>';
-                $featured_products = [];
-            }
-
-            if (!function_exists('getPrimaryProductImage')) {
-                function getPrimaryProductImage($conn, $product_id) {
-                    try {
-                        $query = "SELECT image_url FROM product_images WHERE product_id = ? AND is_primary = 1 LIMIT 1";
-                        $stmt = $conn->prepare($query);
-                        $stmt->execute([$product_id]);
-                        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                        if ($result) {
-                            return $result['image_url'];
-                        }
-
-                        $query = "SELECT image_url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC LIMIT 1";
-                        $stmt = $conn->prepare($query);
-                        $stmt->execute([$product_id]);
-                        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                        return $result ? $result['image_url'] : null;
-                    } catch (Exception $e) {
-                        error_log("getPrimaryProductImage error: " . $e->getMessage());
-                        return null;
-                    }
-                }
-            }
-
-            foreach ($featured_products as $product) {
-                $product_image = getPrimaryProductImage($conn, $product['id']);
-                $in_stock = $product['in_stock'] ?? false;
-                $has_discount = isset($product['original_price']) && $product['original_price'] && $product['original_price'] > $product['price'];
-                $discount_percentage = $has_discount ? round((($product['original_price'] - $product['price']) / $product['original_price']) * 100) : 0;
-            ?>
-                <div class="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="relative">
-                        <?php if ($product_image): ?>
-                            <img src="<?php echo htmlspecialchars($product_image); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="w-full h-48 object-cover">
-                        <?php else: ?>
-                            <div class="w-full h-48 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
-                                <i class="fas fa-image text-4xl text-purple-300"></i>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <?php if ($has_discount): ?>
-                            <div class="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-                                <?php echo $discount_percentage; ?>% OFF
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                    
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-900 mb-2"><?php echo htmlspecialchars($product['name']); ?></h3>
-                        <p class="text-gray-600 text-sm mb-4 line-clamp-2"><?php echo htmlspecialchars($product['description']); ?></p>
-                        
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <span class="text-2xl font-bold text-purple-600">KES <?php echo number_format($product['price'], 2); ?></span>
-                                <?php if ($has_discount): ?>
-                                    <span class="text-sm text-gray-400 line-through ml-2">KES <?php echo number_format($product['original_price'], 2); ?></span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="flex text-yellow-400">
-                                <?php for ($i = 1; $i <= 5; $i++): ?>
-                                    <i class="fas fa-star text-sm"></i>
-                                <?php endfor; ?>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-center justify-between">
-                            <?php if ($in_stock): ?>
-                                <span class="text-sm bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
-                                    <i class="fas fa-check-circle mr-1"></i> In Stock
-                                </span>
-                            <?php else: ?>
-                                <span class="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full font-medium">
-                                    <i class="fas fa-times-circle mr-1"></i> Out of Stock
-                                </span>
-                            <?php endif; ?>
-                            
-                            <a href="product-detail.php?id=<?php echo $product['id']; ?>" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all text-sm">
-                                <i class="fas fa-eye mr-1"></i>View Details
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            <?php } ?>
-        </div>
-
-        <div class="text-center mt-16">
-            <a href="products.php" class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full font-semibold hover:from-purple-700 hover:to-pink-700 transition-all transform hover:scale-105 shadow-xl">
-                Browse All Products
-                <i class="fas fa-arrow-right ml-2"></i>
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- Trusted Partners Section -->
-<section class="py-20 bg-white">
-    <div class="container mx-auto px-4">
-        <div class="text-center mb-16">
-            <span class="inline-block px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4">
-                TRUSTED BY
-            </span>
-            <h2 class="text-4xl font-bold text-gray-900 mb-4">Our Trusted Partners</h2>
-            <p class="text-xl text-gray-600 max-w-2xl mx-auto">Working with leading brands to bring you the best products</p>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
-            <?php
-            $partners = ['TechCorp', 'Global Industries', 'Retail Plus', 'Eco Solutions', 'AutoMax', 'HealthFirst'];
-            foreach ($partners as $partner) {
-                echo '<div class="group bg-gradient-to-br from-gray-50 to-gray-100 p-8 rounded-2xl flex items-center justify-center h-32 transition-all duration-300 hover:shadow-lg hover:bg-white">
-                    <span class="text-gray-700 font-semibold text-center text-lg group-hover:text-purple-700 transition-colors">' . $partner . '</span>
-                </div>';
-            }
-            ?>
-        </div>
-    </div>
-</section>
-
-<!-- Investment Section -->
-<section class="py-20 bg-gradient-to-br from-purple-900 via-pink-800 to-orange-700 relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-0 left-0 w-full h-full" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
-    </div>
-    
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="flex flex-col lg:flex-row items-center gap-16">
-            <div class="lg:w-2/3">
-                <span class="inline-block px-4 py-2 bg-white/10 backdrop-blur-sm text-white rounded-full text-sm font-semibold mb-6">
-                    BECOME AN INVESTOR
-                </span>
-                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Invest With Us</h2>
-                <p class="text-xl text-white/80 mb-8 max-w-2xl">
-                    Join our growing community of investors and be part of the future of e-commerce. We offer attractive investment opportunities with competitive returns.
+                <p class="hero-copy mt-6 text-lg text-brand-100/90 max-w-xl leading-relaxed">
+                    Cynosure Ventures connects the movement of goods, the production of food and the
+                    systems that run both. Three divisions, one accountable operation, built for
+                    businesses that need to move reliably.
                 </p>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
-                        <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center mb-4">
-                            <i class="fas fa-chart-line text-xl text-purple-900"></i>
-                        </div>
-                        <h3 class="font-bold text-lg text-white mb-2">High Returns</h3>
-                        <p class="text-white/70 text-sm">Competitive returns with transparent reporting</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
-                        <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center mb-4">
-                            <i class="fas fa-shield-alt text-xl text-purple-900"></i>
-                        </div>
-                        <h3 class="font-bold text-lg text-white mb-2">Secure Investment</h3>
-                        <p class="text-white/70 text-sm">Your investment is protected and insured</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20">
-                        <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center mb-4">
-                            <i class="fas fa-clock text-xl text-purple-900"></i>
-                        </div>
-                        <h3 class="font-bold text-lg text-white mb-2">Quick Process</h3>
-                        <p class="text-white/70 text-sm">Simple process to become an investor in days</p>
-                    </div>
+                <div class="mt-9 flex flex-col sm:flex-row gap-4">
+                    <a href="#divisions"
+                       class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white text-brand-900 font-semibold hover:bg-brand-50 transition-colors shadow-lg">
+                        Explore our divisions
+                        <i class="fas fa-arrow-down"></i>
+                    </a>
+                    <a href="<?php echo e(shop_url('index.php')); ?>"
+                       class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-brand-600/20 ring-1 ring-brand-400/40 text-white font-semibold hover:bg-brand-600/30 transition-colors">
+                        <i class="fas fa-store"></i>
+                        Shop the marketplace
+                    </a>
                 </div>
+
+                <dl class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-8 border-t border-white/10 pt-8">
+                    <?php foreach ($stats as $stat): ?>
+                        <div>
+                            <dt class="sr-only"><?php echo e($stat[1]); ?></dt>
+                            <dd class="text-3xl font-bold text-white"><?php echo e($stat[0]); ?></dd>
+                            <dd class="mt-1 text-xs uppercase tracking-wider text-brand-200/60"><?php echo e($stat[1]); ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
             </div>
-            
-            <div class="lg:w-1/3">
-                <div class="bg-white rounded-3xl p-8 shadow-2xl">
-                    <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">Start Investing Today</h3>
-                    <form>
-                        <div class="mb-4">
-                            <label class="block text-gray-700 text-sm font-semibold mb-2">Full Name</label>
-                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all">
-                        </div>
-                        <div class="mb-4">
-                            <label class="block text-gray-700 text-sm font-semibold mb-2">Email Address</label>
-                            <input type="email" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all">
-                        </div>
-                        <div class="mb-6">
-                            <label class="block text-gray-700 text-sm font-semibold mb-2">Phone Number</label>
-                            <input type="tel" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all">
-                        </div>
-                        <button type="submit" class="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:from-purple-700 hover:to-pink-700 transition-all transform hover:scale-[1.02] shadow-lg">
-                            Join as Investor
-                        </button>
-                    </form>
+
+            <div class="relative">
+                <div class="rounded-2xl bg-brand-950/75 ring-1 ring-white/15 backdrop-blur-md p-8 shadow-2xl">
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-brand-300 mb-6">What we deliver</h2>
+                    <ul class="space-y-4">
+                        <?php foreach ($divisions as $division): ?>
+                            <li>
+                                <a href="<?php echo e($division['href']); ?>"
+                                   class="group flex items-start gap-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] ring-1 ring-white/5 hover:ring-white/15 p-4 transition-all">
+                                    <span class="w-11 h-11 shrink-0 rounded-lg bg-gradient-to-br <?php echo e($division['tone']); ?> flex items-center justify-center">
+                                        <i class="fas <?php echo e($division['icon']); ?> text-white"></i>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block font-semibold text-white group-hover:text-brand-200 transition-colors">
+                                            <?php echo e($division['name']); ?>
+                                        </span>
+                                        <span class="block mt-1 text-sm text-brand-100/60 leading-relaxed">
+                                            <?php echo e($division['summary']); ?>
+                                        </span>
+                                    </span>
+                                    <i class="fas fa-arrow-right text-brand-400/60 group-hover:text-brand-300 group-hover:translate-x-1 transition-all self-center"></i>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -395,48 +185,296 @@ $organization_schema = [
 </section>
 
 <style>
-    .line-clamp-2 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+    .hero-copy {
+        text-shadow: 0 2px 22px rgba(6, 16, 38, 0.55);
+    }
+
+    .cynosure-marquee {
         overflow: hidden;
     }
 
-    @keyframes blob {
-        0%, 100% {
-            transform: translate(0, 0) scale(1);
+    .cynosure-marquee-track {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        animation: cynosure-marquee-scroll 28s linear infinite;
+    }
+
+    .cynosure-marquee-group {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .cynosure-marquee-item {
+        flex: 0 0 auto;
+        width: 48rem;
+        height: 40rem;
+        overflow: hidden;
+        border-radius: 1rem;
+        background-color: rgba(255, 255, 255, 0.06);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .cynosure-marquee:hover .cynosure-marquee-track,
+    .cynosure-marquee:focus-within .cynosure-marquee-track {
+        animation-play-state: paused;
+    }
+
+    @keyframes cynosure-marquee-scroll {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 640px) {
+        .cynosure-marquee-item {
+            width: 30rem;
+            height: 26rem;
         }
-        33% {
-            transform: translate(30px, -50px) scale(1.1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cynosure-marquee-track {
+            animation: none;
         }
-        66% {
-            transform: translate(-20px, 20px) scale(0.9);
+        .cynosure-marquee {
+            overflow-x: auto;
         }
-    }
-
-    .animate-blob {
-        animation: blob 7s infinite;
-    }
-
-    .animation-delay-2000 {
-        animation-delay: 2s;
-    }
-
-    .animation-delay-4000 {
-        animation-delay: 4s;
-    }
-
-    .perspective-1000 {
-        perspective: 1000px;
-    }
-
-    .transform-style-3d {
-        transform-style: preserve-3d;
-    }
-
-    .group-hover\:rotate-y-180:hover {
-        transform: rotateY(180deg);
     }
 </style>
 
-<?php include 'footer.php'; ?>
+<!-- Brand marks -->
+<section class="py-20 bg-white border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Our identity</p>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    One name, one standard, every division
+                </h2>
+                <p class="mt-4 text-lg text-slate-600 leading-relaxed">
+                    Logistics, agriculture and technology run under the same Cynosure mark. The
+                    signature is shared, the accountability is shared, and so is the way we serve
+                    the people who depend on us.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="about.php"
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white font-semibold hover:bg-brand-700 transition-colors">
+                        About the company
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                    <a href="<?php echo e(shop_url('index.php')); ?>"
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:border-brand-300 hover:text-brand-700 transition-colors">
+                        <i class="fas fa-store"></i>
+                        Visit the shop
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-10 sm:p-12">
+                    <img src="<?php echo e(asset('images/logos/cynosure-logo.jpg')); ?>"
+                         alt="Cynosure Ventures"
+                         class="w-full h-auto object-contain">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Divisions -->
+<section id="divisions" class="py-24 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Our divisions</p>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                Three businesses, one standard of operation
+            </h2>
+            <p class="mt-4 text-lg text-slate-600">
+                Each division leads in its own field and is supported by the capabilities of the
+                other two. Choose the entry point that matches your need.
+            </p>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <?php foreach ($divisions as $division): ?>
+                <article class="group flex flex-col rounded-2xl bg-white border border-slate-200 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-1.5 bg-gradient-to-r <?php echo e($division['tone']); ?>"></div>
+                    <div class="p-8 flex flex-col flex-1">
+                        <span class="w-14 h-14 rounded-xl <?php echo e($division['soft']); ?> flex items-center justify-center">
+                            <i class="fas <?php echo e($division['icon']); ?> text-xl"></i>
+                        </span>
+
+                        <h3 class="mt-6 text-xl font-bold text-slate-900"><?php echo e($division['name']); ?></h3>
+                        <p class="mt-3 text-slate-600 leading-relaxed"><?php echo e($division['summary']); ?></p>
+
+                        <ul class="mt-6 space-y-3 flex-1">
+                            <?php foreach ($division['points'] as $point): ?>
+                                <li class="flex items-start gap-3 text-sm text-slate-600">
+                                    <i class="fas fa-check text-brand-600 mt-0.5 text-xs"></i>
+                                    <span><?php echo e($point); ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+
+                        <a href="<?php echo e($division['href']); ?>"
+                           class="mt-8 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-brand-700 transition-colors">
+                            Explore <?php echo e($division['name']); ?>
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- Capabilities -->
+<section class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+            <div class="lg:col-span-5">
+                <p class="text-xs font-bold uppercase tracking-widest text-brand-700">How we work</p>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    Operating standards that hold across every division
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    The same controls, reporting lines and service commitments apply whether we are
+                    moving a consignment, aggregating produce or deploying a system.
+                </p>
+                <a href="about.php"
+                   class="mt-8 inline-flex items-center gap-2 text-brand-700 font-semibold hover:text-brand-800 transition-colors">
+                    Read more about the company
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <?php foreach ($capabilities as $capability): ?>
+                    <div class="rounded-xl border border-slate-200 p-7 hover:border-brand-200 hover:shadow-md transition-all">
+                        <span class="w-11 h-11 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
+                            <i class="fas <?php echo e($capability[0]); ?>"></i>
+                        </span>
+                        <h3 class="mt-5 font-bold text-slate-900"><?php echo e($capability[1]); ?></h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed"><?php echo e($capability[2]); ?></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Marketplace preview -->
+<section class="py-24 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div class="max-w-2xl">
+                <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Marketplace</p>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    Order directly from the marketplace
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    Registered customers can buy, track deliveries and manage their account directly
+                    from the storefront.
+                </p>
+            </div>
+            <a href="<?php echo e(shop_url('products.php')); ?>"
+               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800 transition-colors shrink-0">
+                Browse all products
+                <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <?php if (!empty($featured)): ?>
+            <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <?php foreach ($featured as $product): ?>
+                    <?php
+                    $image = getPrimaryProductImage($conn, $product['id']);
+                    $price = (float) $product['price'];
+                    ?>
+                    <article class="group flex flex-col rounded-2xl bg-white border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300">
+                        <div class="relative h-52 bg-slate-100 overflow-hidden">
+                            <?php if ($image): ?>
+                                <img src="<?php echo e($image); ?>" alt="<?php echo e($product['name']); ?>"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <?php else: ?>
+                                <div class="w-full h-full flex items-center justify-center text-slate-300">
+                                    <i class="fas fa-image text-4xl"></i>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="p-6 flex flex-col flex-1">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-700">
+                                <?php echo e($product['category_name'] ?? ''); ?>
+                            </p>
+                            <h3 class="mt-2 font-bold text-slate-900 line-clamp-1"><?php echo e($product['name']); ?></h3>
+                            <p class="mt-2 text-sm text-slate-600 line-clamp-2 flex-1">
+                                <?php echo e($product['description'] ?? ''); ?>
+                            </p>
+                            <div class="mt-5 flex items-center justify-between">
+                                <span class="text-xl font-bold text-brand-800">
+                                    <?php echo e(CURRENCY_SYMBOL); ?> <?php echo e(number_format($price, 2)); ?>
+                                </span>
+                                <a href="<?php echo e(shop_url('product-detail.php?id=' . (int) $product['id'])); ?>"
+                                   class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-brand-700 transition-colors">
+                                    View
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div class="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+                <i class="fas fa-store text-slate-300 text-4xl"></i>
+                <p class="mt-4 text-slate-600">The product catalogue is being updated. Please check back shortly.</p>
+                <a href="<?php echo e(shop_url('index.php')); ?>"
+                   class="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800 transition-colors">
+                    Open the marketplace
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+
+<!-- Call to action -->
+<section class="relative overflow-hidden bg-brand-800">
+    <div class="absolute inset-0 opacity-20" aria-hidden="true">
+        <div class="absolute -left-20 top-0 w-96 h-96 rounded-full bg-brand-400/30 blur-3xl"></div>
+        <div class="absolute -right-20 bottom-0 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+            <div class="max-w-2xl">
+                <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                    Tell us what you need to move
+                </h2>
+                <p class="mt-4 text-lg text-brand-100/80 leading-relaxed">
+                    Whether you need a route, a supply partner or a system that connects your
+                    operation, our team will map the requirement and respond with a proposal.
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4 shrink-0">
+                <a href="contact.php"
+                   class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white text-brand-900 font-semibold hover:bg-brand-50 transition-colors">
+                    <i class="fas fa-paper-plane"></i>
+                    Talk to our team
+                </a>
+                <a href="<?php echo e(shop_url('index.php')); ?>"
+                   class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-brand-600/25 ring-1 ring-brand-300/40 text-white font-semibold hover:bg-brand-600/40 transition-colors">
+                    <i class="fas fa-store"></i>
+                    Open the shop
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+
+<?php include __DIR__ . '/footer.php'; ?>

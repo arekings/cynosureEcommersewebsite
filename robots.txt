@@ -1,18 +1,23 @@
-# robots.txt for Cynosure Market
-# This file tells search engine crawlers which pages to crawl and which to ignore
+# robots.txt for Cynosure Ventures
+# Tells search engine crawlers which pages to crawl and which to ignore.
 
-# Allow all crawlers
 User-agent: *
+Allow: /
 
-# Disallow admin and private areas
-Disallow: /admin_page/
+# ---------------------------------------------------------------------
+# Staff panel and private areas
+# ---------------------------------------------------------------------
+Disallow: /admin
 Disallow: /admin/
+Disallow: /admin_page/
 Disallow: /includes/
 Disallow: /config.php
 Disallow: /database.php
 Disallow: /auth-config.php
 Disallow: /email-config.php
 Disallow: /mpesa-config.php
+Disallow: /mpesa-callback.php
+Disallow: /security.php
 Disallow: /shipping-config.php
 Disallow: /seo-config.php
 Disallow: /error_log
@@ -21,33 +26,50 @@ Disallow: /composer.lock
 Disallow: /*.sql
 Disallow: /*.md
 Disallow: /*.zip
+Disallow: /vendor/
 
-# Disallow test files
+# ---------------------------------------------------------------------
+# Development helpers
+# ---------------------------------------------------------------------
 Disallow: /test_
 Disallow: /check_
 Disallow: /debug-
 Disallow: /fix_
 
-# Disallow authentication pages (optional - remove if you want them indexed)
-Disallow: /login.php
-Disallow: /register.php
-Disallow: /forgot-password.php
-Disallow: /reset-password.php
+# ---------------------------------------------------------------------
+# Customer account pages
+# ---------------------------------------------------------------------
+Disallow: /shop/login.php
+Disallow: /shop/register.php
+Disallow: /shop/forgot-password.php
+Disallow: /shop/reset-password.php
+Disallow: /shop/logout.php
 
-# Disallow cart and checkout (optional - remove if you want them indexed)
-Disallow: /cart.php
-Disallow: /checkout.php
-Disallow: /checkout-process.php
+# ---------------------------------------------------------------------
+# Cart, checkout and order management
+# ---------------------------------------------------------------------
+Disallow: /shop/cart.php
+Disallow: /shop/checkout.php
+Disallow: /shop/checkout-process.php
+Disallow: /shop/add-to-cart.php
+Disallow: /shop/clear-cart.php
+Disallow: /shop/orders.php
+Disallow: /shop/order-details.php
+Disallow: /shop/order-success.php
+Disallow: /shop/wallet.php
+Disallow: /shop/profile.php
+Disallow: /shop/addresses.php
+Disallow: /shop/mpesa-prompt.php
+Disallow: /shop/mpesa-polling.php
+Disallow: /shop/check-mpesa-status.php
+Disallow: /shop/check-payment-status.php
 
-# Allow important pages
-Allow: /products.php
-Allow: /product-detail.php
-Allow: /about.php
-Allow: /contact.php
-Disallow: /services.php
+# ---------------------------------------------------------------------
+# Public pages that should be indexed
+# ---------------------------------------------------------------------
+Allow: /shop/products.php
+Allow: /shop/product-detail.php
+Allow: /shop/track-order.php
 
 # Sitemap location
-Sitemap: https://cynosureventures.co.ke/sitemap.xml
-
-# Crawl-delay (optional - adjust based on server capacity)
-# Crawl-delay: 1
+Sitemap: https://cynosureventures.co.ke/sitemap.php

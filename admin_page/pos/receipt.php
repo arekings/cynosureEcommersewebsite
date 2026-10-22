@@ -52,7 +52,7 @@ $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 if (!isset($order['subtotal']) || $order['subtotal'] === null) {
     $subtotal = 0;
     foreach ($items as $item) {
-        $subtotal += $item['total_price'];
+        $subtotal += $item['subtotal'];
     }
     $order['subtotal'] = $subtotal;
 }

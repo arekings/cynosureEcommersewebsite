@@ -105,10 +105,10 @@ $today_stats = $stmt->fetch(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl p-6 shadow-lg">
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl p-6 shadow-lg">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-purple-100 text-sm font-medium">Success Rate</p>
+                            <p class="text-blue-100 text-sm font-medium">Success Rate</p>
                             <p class="text-3xl font-bold">
                                 <?php 
                                 $success_rate = 0;

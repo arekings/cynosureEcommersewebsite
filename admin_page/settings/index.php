@@ -13,6 +13,7 @@ $conn = $database->getConnection();
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     if (isset($_POST['update_settings'])) {
         foreach ($_POST['settings'] as $key => $value) {
             updateSetting($key, $value);
@@ -163,6 +164,7 @@ foreach ($settings as $setting) {
                         </h2>
                     </div>
                     <form method="POST" class="p-6">
+                <?php echo csrf_field(); ?>
                         <div class="space-y-4">
                             <?php foreach ($setting_categories['general'] as $setting): ?>
                                 <div class="flex items-center justify-between">
@@ -203,6 +205,7 @@ foreach ($settings as $setting) {
                         </h2>
                     </div>
                     <form method="POST" class="p-6">
+                <?php echo csrf_field(); ?>
                         <div class="space-y-4">
                             <?php foreach ($setting_categories['email'] as $setting): ?>
                                 <div class="flex items-center justify-between">
@@ -239,10 +242,11 @@ foreach ($settings as $setting) {
                 <div id="shipping" class="bg-white rounded-lg shadow-sm border border-gray-200">
                     <div class="p-6 border-b border-gray-200">
                         <h2 class="text-xl font-semibold text-gray-800 flex items-center">
-                            <i class="fas fa-shipping-fast mr-2 text-purple-600"></i>Shipping Settings
+                            <i class="fas fa-shipping-fast mr-2 text-blue-600"></i>Shipping Settings
                         </h2>
                     </div>
                     <form method="POST" class="p-6">
+                <?php echo csrf_field(); ?>
                         <div class="space-y-4">
                             <?php foreach ($setting_categories['shipping'] as $setting): ?>
                                 <div class="flex items-center justify-between">
@@ -277,6 +281,7 @@ foreach ($settings as $setting) {
                         </h2>
                     </div>
                     <form method="POST" class="p-6">
+                <?php echo csrf_field(); ?>
                         <div class="space-y-4">
                             <?php foreach ($setting_categories['inventory'] as $setting): ?>
                                 <div class="flex items-center justify-between">
@@ -321,6 +326,7 @@ foreach ($settings as $setting) {
                             <?php foreach ($email_templates as $template): ?>
                                 <div class="border border-gray-200 rounded-lg p-4">
                                     <form method="POST">
+                <?php echo csrf_field(); ?>
                                         <input type="hidden" name="template_id" value="<?php echo $template['id']; ?>">
                                         <div class="flex items-center justify-between mb-4">
                                             <h3 class="font-semibold text-gray-800"><?php echo ucwords(str_replace('_', ' ', $template['name'])); ?></h3>

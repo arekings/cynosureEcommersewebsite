@@ -10,6 +10,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['export_sales'])) {
+    require_csrf();
     $start_date = $_POST['start_date'];
     $end_date = $_POST['end_date'];
 

@@ -13,6 +13,7 @@ $conn = $database->getConnection();
 
 // Handle status updates
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+    require_csrf();
     $order_id = intval($_POST['order_id']);
     $new_status = $_POST['status'];
 
@@ -193,7 +194,7 @@ $total_pages = ceil($total_orders / $limit);
                             <?php foreach ($orders as $order): ?>
                                 <tr class="hover:bg-gray-50 transition-colors duration-150">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="font-semibold <?php echo $order['source'] === 'pos' ? 'text-purple-600' : 'text-blue-600'; ?>">
+                                        <div class="font-semibold <?php echo $order['source'] === 'pos' ? 'text-blue-600' : 'text-blue-600'; ?>">
                                             #<?php echo htmlspecialchars($order['id']); ?>
                                         </div>
                                         <div class="text-sm text-gray-500"><?php echo $order['item_count']; ?> items</div>
@@ -246,6 +247,7 @@ $total_pages = ceil($total_orders / $limit);
                                             </span>
                                         <?php else: ?>
                                             <form method="POST" class="inline">
+                <?php echo csrf_field(); ?>
                                                 <input type="hidden" name="order_id" value="<?php echo $order['id']; ?>">
                                                 <select name="status" onchange="this.form.submit()"
                                                     class="text-sm border rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 

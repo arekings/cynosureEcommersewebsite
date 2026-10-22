@@ -19,15 +19,15 @@ if (!defined('SITE_NAME')) {
 }
 
 if (!defined('SITE_DESCRIPTION')) {
-    define('SITE_DESCRIPTION', 'Cynosure Market - Your trusted Kenya marketplace for quality sweets, wholesale sweets, and cynosure products. Order sweets online with fast delivery and secure M-Pesa payments.');
+    define('SITE_DESCRIPTION', 'Cynosure Ventures - Logistics, agriculture and technology in Kenya. We provide freight forwarding and warehousing, farm inputs and produce aggregation, custom software and cloud systems, and the Cynosure Market online marketplace with M-Pesa delivery.');
 }
 
 if (!defined('SITE_KEYWORDS')) {
-    define('SITE_KEYWORDS', 'cynosureventures, marketplace, cynosuremarketplace, kenya marketplace, cynosureventures, sweets, order sweets, wholesale sweets, cynosure products, online shopping, e-commerce, Kenya, M-Pesa, fast delivery');
+    define('SITE_KEYWORDS', 'cynosure ventures, logistics kenya, freight forwarding, warehousing, last mile delivery, agriculture kenya, farm inputs, produce aggregation, agtech, custom software, cloud solutions, systems integration, online marketplace, e-commerce kenya, m-pesa, fast delivery');
 }
 
 if (!defined('SITE_AUTHOR')) {
-    define('SITE_AUTHOR', 'Cynosure Market');
+    define('SITE_AUTHOR', 'Cynosure Ventures');
 }
 
 if (!defined('SITE_LOGO')) {
@@ -123,6 +123,17 @@ function get_seo_meta($page, $data = []) {
             $meta['title'] = 'Our Services - ' . SITE_NAME;
             $meta['description'] = 'Discover the services offered by ' . SITE_NAME . '. Fast delivery, secure payments, and excellent customer support.';
             $meta['keywords'] = 'services, delivery, support, ' . SITE_KEYWORDS;
+            break;
+
+        case 'logistics':
+        case 'agriculture':
+        case 'technology':
+            $division = isset($data['division']) ? $data['division'] : [];
+            $divisionName = $division['name'] ?? ucfirst($page);
+            $divisionSummary = $division['summary'] ?? '';
+            $meta['title'] = $divisionName . ' | ' . SITE_NAME;
+            $meta['description'] = $divisionSummary;
+            $meta['keywords'] = strtolower($divisionName) . ' kenya, ' . SITE_KEYWORDS;
             break;
 
         case 'login':
@@ -223,7 +234,7 @@ function generate_schema($type, $data = []) {
                 ],
                 'contactPoint' => [
                     '@type' => 'ContactPoint',
-                    'telephone' => '+254-700-000-000', // Update with actual phone
+                    'telephone' => defined('SITE_PHONE') ? SITE_PHONE : '+254 712 789 477',
                     'contactType' => 'customer service'
                 ]
             ];
@@ -238,7 +249,7 @@ function generate_schema($type, $data = []) {
                 'description' => SITE_DESCRIPTION,
                 'potentialAction' => [
                     '@type' => 'SearchAction',
-                    'target' => SITE_URL . '/products?search={search_term_string}',
+                    'target' => SHOP_URL . '/products.php?search={search_term_string}',
                     'query-input' => 'required name=search_term_string'
                 ]
             ];
@@ -252,13 +263,13 @@ function generate_schema($type, $data = []) {
                     '@type' => 'Product',
                     'name' => htmlspecialchars($product['name']),
                     'description' => htmlspecialchars($product['description'] ?? ''),
-                    'image' => !empty($product['image']) ? SITE_URL . '/assets/images/products/' . $product['image'] : '',
+                    'image' => !empty($product['image']) ? (is_array($product['image']) ? ($product['image'][0] ?? '') : $product['image']) : '',
                     'offers' => [
                         '@type' => 'Offer',
                         'price' => $product['price'] ?? 0,
                         'priceCurrency' => 'KES',
                         'availability' => 'https://schema.org/InStock',
-                        'url' => SITE_URL . '/product-detail.php?id=' . $product['id']
+                        'url' => SHOP_URL . '/product-detail.php?id=' . $product['id']
                     ]
                 ];
             }

@@ -35,6 +35,7 @@ if (!$member) {
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $name = trim($_POST['name']);
     $position = trim($_POST['position']);
     $title = trim($_POST['title']);
@@ -198,14 +199,15 @@ function createAssetsDirectory()
             <?php endif; ?>
 
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-5">
+                <div class="bg-gradient-to-r from-blue-700 to-blue-600 p-5">
                     <h2 class="text-lg font-semibold text-white flex items-center">
                         <i class="fas fa-user-edit mr-2"></i>Edit Team Member
                     </h2>
-                    <p class="text-purple-100 text-sm mt-1">Update team member information</p>
+                    <p class="text-blue-100 text-sm mt-1">Update team member information</p>
                 </div>
 
                 <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+                <?php echo csrf_field(); ?>
                     <!-- Basic Information -->
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h3>
@@ -213,7 +215,7 @@ function createAssetsDirectory()
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Name *</label>
                             <input type="text" name="name" required
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter full name"
                                 value="<?php echo htmlspecialchars($member['name']); ?>">
                         </div>
@@ -221,7 +223,7 @@ function createAssetsDirectory()
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Position *</label>
                             <input type="text" name="position" required
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="e.g., Chief Executive Officer"
                                 value="<?php echo htmlspecialchars($member['position']); ?>">
                         </div>
@@ -229,7 +231,7 @@ function createAssetsDirectory()
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Title (Optional)</label>
                             <input type="text" name="title"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="e.g., CEO, CTO, COO"
                                 value="<?php echo htmlspecialchars($member['title'] ?? ''); ?>">
                         </div>
@@ -237,7 +239,7 @@ function createAssetsDirectory()
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
                             <textarea name="description" rows="4"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Brief description about the team member"><?php echo htmlspecialchars($member['description'] ?? ''); ?></textarea>
                         </div>
                     </div>
@@ -272,7 +274,7 @@ function createAssetsDirectory()
                             </div>
 
                             <input type="file" name="member_image" accept="image/*"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 onchange="previewImage(this)">
 
                             <div id="image-preview" class="mt-4 hidden">
@@ -288,7 +290,7 @@ function createAssetsDirectory()
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Display Order</label>
                             <input type="number" name="sort_order" min="0"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Lower numbers appear first"
                                 value="<?php echo $member['sort_order']; ?>">
                             <p class="text-xs text-gray-500 mt-1">Team members are displayed in ascending order</p>
@@ -297,7 +299,7 @@ function createAssetsDirectory()
                         <div class="flex items-center">
                             <input type="checkbox" name="is_active" value="1" id="is_active"
                                 <?php echo $member['is_active'] ? 'checked' : ''; ?>
-                                class="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                                class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
                             <label for="is_active" class="ml-3 text-sm text-gray-700">Active (visible on website)</label>
                         </div>
                     </div>
@@ -307,7 +309,7 @@ function createAssetsDirectory()
                         <a href="index.php" class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
                             Cancel
                         </a>
-                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg">
+                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-lg hover:from-blue-800 hover:to-blue-700 transition-all shadow-lg">
                             <i class="fas fa-save mr-2"></i>Update Team Member
                         </button>
                     </div>

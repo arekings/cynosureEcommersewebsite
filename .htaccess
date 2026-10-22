@@ -1,22 +1,105 @@
-RewriteEngine On
-RewriteBase /admin/
+# =====================================================================
+# Cynosure Ventures - Apache configuration
+# =====================================================================
 
-# Exclude admin_page directory from URL rewriting
-RewriteRule ^admin_page/ - [L]
-
-# Exclude specific files from URL rewriting
-RewriteRule ^(login\.php|register\.php|profile\.php|cart\.php|about\.php|contact\.php|services\.php|products\.php|checkout\.php|orders\.php|wallet\.php|addresses\.php|track-order\.php|product-detail\.php|order-details\.php|order-success\.php|forgot-password\.php|reset-password\.php|add-to-cart\.php|check-payment-status\.php)$ - [L]
-
-# Remove index.php from URL
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ index.php?/$1 [L]
-
-# Ensure index.php is default
+Options -Indexes
 DirectoryIndex index.php
 
-# Prevent access to .htaccess
-<Files .htaccess>
-    Order Allow,Deny
-    Deny from all
-</Files>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # The admin panel lives in /admin_page on disk but is published at /admin.
+    RewriteRule ^admin/?$ admin_page/index.php [L]
+    RewriteRule ^admin/(.*)$ admin_page/$1 [L]
+
+    # Keep the admin panel on its public path.
+    RewriteRule ^admin_page(/.*)?$ /admin$1 [R=301,L]
+
+    # Serve the sitemap under its conventional .xml path.
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # Serve real files and directories directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Any other path does not exist.
+    RewriteRule ^(.*)$ 404.php [L]
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Deny direct access to sensitive files
+# ---------------------------------------------------------------------
+<FilesMatch "^[Ee][Nn][Vv]$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.([Ll][Oo][Gg]|[Ss][Qq][Ll]|[Mm][Dd]|[Zz][Ii][Pp]|[Bb][Aa][Kk]|[Oo][Ll][Dd]|[Ii][Nn][Ii]|[Ss][Hh]|[Ll][Oo][Cc][Kk])$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---------------------------------------------------------------------
+# Deny the schema and dependency directories
+# ---------------------------------------------------------------------
+<DirectoryMatch "^.*/(database|vendor)/">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</DirectoryMatch>
+
+# ---------------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+    Header always unset X-Powered-By
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Compression
+# ---------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>

@@ -40,6 +40,7 @@ $categories = getCategories($conn);
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
     $full_description = trim($_POST['full_description']);
@@ -283,6 +284,7 @@ $specifications = json_decode($product['specifications'] ?? '[]', true);
 
             <div class="bg-white rounded-lg shadow-sm border border-gray-200">
                 <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+                <?php echo csrf_field(); ?>
                     <input type="hidden" name="remove_images" id="remove_images" value="[]">
                     <input type="hidden" name="image_order" id="image_order" value="[]">
 

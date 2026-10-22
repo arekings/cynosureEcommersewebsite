@@ -67,7 +67,7 @@ $team_members = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h1 class="text-3xl font-bold text-gray-800">Leadership Team</h1>
                 </div>
                 <?php if (hasWriteAccess('settings')): ?>
-                    <a href="add.php" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg">
+                    <a href="add.php" class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-6 py-2 rounded-lg hover:from-blue-800 hover:to-blue-700 transition-all shadow-lg">
                         <i class="fas fa-plus mr-2"></i>Add Team Member
                     </a>
                 <?php endif; ?>
@@ -92,11 +92,11 @@ $team_members = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <!-- Team Members Grid -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-5">
+                <div class="bg-gradient-to-r from-blue-700 to-blue-600 p-5">
                     <h2 class="text-lg font-semibold text-white flex items-center">
                         <i class="fas fa-users mr-2"></i>Team Members
                     </h2>
-                    <p class="text-purple-100 text-sm mt-1">Manage your leadership team members</p>
+                    <p class="text-blue-100 text-sm mt-1">Manage your leadership team members</p>
                 </div>
                 
                 <div class="p-6">
@@ -104,7 +104,7 @@ $team_members = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <?php foreach ($team_members as $member): ?>
                                 <div class="team-card bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300" data-id="<?php echo $member['id']; ?>">
-                                    <div class="relative h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                                    <div class="relative h-48 bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center">
                                         <?php if ($member['image_url']): ?>
                                             <img src="../../<?php echo $member['image_url']; ?>" 
                                                  alt="<?php echo htmlspecialchars($member['name']); ?>"
@@ -125,7 +125,7 @@ $team_members = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     
                                     <div class="p-5">
                                         <h3 class="text-xl font-bold text-gray-900 mb-1"><?php echo htmlspecialchars($member['name']); ?></h3>
-                                        <p class="text-purple-600 font-medium text-sm mb-2"><?php echo htmlspecialchars($member['position']); ?></p>
+                                        <p class="text-blue-600 font-medium text-sm mb-2"><?php echo htmlspecialchars($member['position']); ?></p>
                                         <?php if ($member['title']): ?>
                                             <p class="text-gray-500 text-xs mb-3"><?php echo htmlspecialchars($member['title']); ?></p>
                                         <?php endif; ?>
@@ -172,7 +172,7 @@ $team_members = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <h3 class="text-xl font-semibold text-gray-800 mb-2">No Team Members Yet</h3>
                             <p class="text-gray-600 mb-6">Add your first team member to get started.</p>
                             <?php if (hasWriteAccess('settings')): ?>
-                                <a href="add.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg">
+                                <a href="add.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-lg hover:from-blue-800 hover:to-blue-700 transition-all shadow-lg">
                                     <i class="fas fa-plus mr-2"></i>Add Team Member
                                 </a>
                             <?php endif; ?>

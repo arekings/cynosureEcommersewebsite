@@ -234,8 +234,8 @@ $total_pages = ceil($total_customers / $limit);
 
             <div class="bg-white rounded-lg shadow-sm p-6">
                 <div class="flex items-center">
-                    <div class="bg-purple-100 p-3 rounded-lg mr-4">
-                        <i class="fas fa-money-bill-wave text-purple-600 text-xl"></i>
+                    <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                        <i class="fas fa-money-bill-wave text-blue-600 text-xl"></i>
                     </div>
                     <div>
                         <p class="text-sm text-gray-600">Avg. Order Value</p>

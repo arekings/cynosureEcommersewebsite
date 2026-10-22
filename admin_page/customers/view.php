@@ -63,7 +63,7 @@ $customer_stats = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // Get favorite products
 $favorites_query = "SELECT p.name, p.id, SUM(oi.quantity) as total_quantity, 
-                           SUM(oi.total_price) as total_spent
+                           SUM(oi.subtotal) as total_spent
                     FROM order_items oi
                     JOIN products p ON oi.product_id = p.id
                     JOIN orders o ON oi.order_id = o.id
@@ -192,7 +192,7 @@ $favorite_products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <p class="text-sm text-gray-600">Total Spent</p>
                         </div>
                         <div class="text-center p-4 border border-gray-200 rounded-lg">
-                            <p class="text-2xl font-bold text-purple-600"><?php echo getSetting($conn, 'currency', 'KES'); ?> <?php echo number_format($customer_stats['avg_order_value'], 2); ?></p>
+                            <p class="text-2xl font-bold text-blue-600"><?php echo getSetting($conn, 'currency', 'KES'); ?> <?php echo number_format($customer_stats['avg_order_value'], 2); ?></p>
                             <p class="text-sm text-gray-600">Avg. Order Value</p>
                         </div>
                         <div class="text-center p-4 border border-gray-200 rounded-lg">
@@ -345,7 +345,7 @@ $favorite_products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <?php if ($customer_stats['last_order_date']): ?>
                             <div class="flex items-start space-x-3">
-                                <div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                                 <div>
                                     <p class="text-sm font-medium text-gray-800">Last Order</p>
                                     <p class="text-xs text-gray-500"><?php echo date('M j, Y', strtotime($customer_stats['last_order_date'])); ?></p>

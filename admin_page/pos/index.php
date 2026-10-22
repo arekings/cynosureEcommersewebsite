@@ -68,6 +68,7 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQU
     header('Content-Type: application/json');
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
         $action = $_POST['action'] ?? '';
         $response = ['success' => false, 'message' => '', 'data' => null];
 
@@ -401,6 +402,7 @@ ob_end_clean();
 
 // Handle form submissions (non-AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+    require_csrf();
     if (isset($_POST['process_sale'])) {
         $customer_name = trim($_POST['customer_name']);
         $customer_phone = trim($_POST['customer_phone']);
@@ -1282,7 +1284,7 @@ $grand_total = $cart_total + $tax_amount;
         <!-- Header -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
             <div class="mb-4 md:mb-0">
-                <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-sky-600 to-blue-800 bg-clip-text text-transparent">
                     <i class="fas fa-cash-register mr-3"></i>Point of Sale
                 </h1>
                 <p class="text-gray-600 mt-2 flex items-center">
@@ -1314,7 +1316,7 @@ $grand_total = $cart_total + $tax_amount;
                 </button>
                 <?php if (!empty($_SESSION['pos_cart'])): ?>
                     <button id="clearCartBtn"
-                        class="btn-hover-effect bg-gradient-to-r from-red-500 to-pink-600 text-white px-5 py-3 rounded-xl hover:from-red-600 hover:to-pink-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl">
+                        class="btn-hover-effect bg-gradient-to-r from-red-500 to-rose-600 text-white px-5 py-3 rounded-xl hover:from-red-600 hover:to-rose-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl">
                         <i class="fas fa-trash"></i>
                         <span class="hidden md:inline">Clear Cart</span>
                     </button>
@@ -1350,13 +1352,13 @@ $grand_total = $cart_total + $tax_amount;
                     <i class="fas fa-money-bill-wave text-3xl text-green-500"></i>
                 </div>
             </div>
-            <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-purple-500">
+            <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-blue-500">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-500">Tax Amount</p>
                         <p id="statsTax" class="text-2xl font-bold text-gray-800">KES 0.00</p>
                     </div>
-                    <i class="fas fa-percentage text-3xl text-purple-500"></i>
+                    <i class="fas fa-percentage text-3xl text-blue-500"></i>
                 </div>
             </div>
             <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-yellow-500">
@@ -1471,7 +1473,7 @@ $grand_total = $cart_total + $tax_amount;
                                                 <!-- Sale Badge -->
                                                 <?php if ($is_on_sale): ?>
                                                     <div class="absolute top-3 left-3">
-                                                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg animate-pulse">
+                                                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg animate-pulse">
                                                             <i class="fas fa-fire mr-1"></i>
                                                             -<?php echo $discount_percentage; ?>%
                                                         </span>
@@ -1480,9 +1482,7 @@ $grand_total = $cart_total + $tax_amount;
 
                                                 <!-- Stock Badge -->
                                                 <div class="absolute top-3 right-3">
-                                                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold shadow-lg 
-                    <?php echo $stock_status === 'good' ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white' : ($stock_status === 'low' ? 'bg-gradient-to-r from-yellow-500 to-orange-600 text-white' :
-                                        'bg-gradient-to-r from-red-500 to-pink-600 text-white'); ?>">
+                                                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold shadow-lg <?php echo $stock_status === 'good' ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white' : ($stock_status === 'low' ? 'bg-gradient-to-r from-yellow-500 to-orange-600 text-white' : 'bg-gradient-to-r from-red-500 to-rose-600 text-white'); ?>">
                                                         <i class="fas fa-boxes mr-1"></i>
                                                         <?php echo $product['stock_quantity']; ?>
                                                     </span>
@@ -1631,7 +1631,7 @@ $grand_total = $cart_total + $tax_amount;
                                         <!-- Featured Badge -->
                                         <?php if ($product['featured'] ?? false): ?>
                                             <div class="absolute -top-2 -right-2">
-                                                <div class="bg-gradient-to-r from-purple-500 to-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg rotate-12">
+                                                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg rotate-12">
                                                     <i class="fas fa-star mr-1"></i> Featured
                                                 </div>
                                             </div>
@@ -1731,6 +1731,7 @@ $grand_total = $cart_total + $tax_amount;
                         <!-- Customer Form -->
                         <div id="customerForm" class="<?php echo empty($_SESSION['pos_cart']) ? 'hidden' : ''; ?> mt-8">
                             <form method="POST" id="saleForm" class="space-y-4">
+                <?php echo csrf_field(); ?>
                                 <input type="hidden" name="process_sale" value="1">
 
                                 <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-200">
@@ -1776,7 +1777,7 @@ $grand_total = $cart_total + $tax_amount;
                                     <!-- Email -->
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                                            <i class="fas fa-envelope text-purple-500 mr-2"></i>
+                                            <i class="fas fa-envelope text-blue-500 mr-2"></i>
                                             Email (Optional)
                                         </label>
                                         <input type="email"
@@ -1930,6 +1931,32 @@ $grand_total = $cart_total + $tax_amount;
     </div>
 
     <script>
+        // Every POST made from the POS carries the CSRF token.
+        const csrfToken = '<?php echo e(csrf_token()); ?>';
+
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!settings.type || settings.type.toUpperCase() !== 'POST') {
+                    return;
+                }
+                if (settings.data instanceof FormData) {
+                    if (!settings.data.has('csrf_token')) {
+                        settings.data.append('csrf_token', csrfToken);
+                    }
+                } else if (typeof settings.data === 'string') {
+                    if (settings.data.indexOf('csrf_token=') === -1) {
+                        settings.data += '&csrf_token=' + encodeURIComponent(csrfToken);
+                    }
+                } else if (settings.data) {
+                    if (!settings.data.csrf_token) {
+                        settings.data.csrf_token = csrfToken;
+                    }
+                } else {
+                    settings.data = { csrf_token: csrfToken };
+                }
+            }
+        });
+
         // Toast Notification System
         class Toast {
             constructor() {
@@ -2228,9 +2255,9 @@ $grand_total = $cart_total + $tax_amount;
                         // Show success notification
                         const productName = response.data?.product_name || 'Product';
                         if (quickAdd) {
-                            showMessage('success', `✓ ${productName} added to cart (${quantity}x) - Quick Add!`);
+                            showMessage('success', ` ${productName} added to cart (${quantity}x) - Quick Add!`);
                         } else {
-                            showMessage('success', `✓ ${productName} added to cart (${quantity}x)`);
+                            showMessage('success', ` ${productName} added to cart (${quantity}x)`);
                         }
 
                         // Update cart display
@@ -2244,7 +2271,7 @@ $grand_total = $cart_total + $tax_amount;
                             stockElement.text(newStock);
 
                             // Update stock badge color
-                            stockElement.removeClass('bg-gradient-to-r from-green-500 to-emerald-600 bg-gradient-to-r from-yellow-500 to-orange-600 bg-gradient-to-r from-red-500 to-pink-600 text-white');
+                            stockElement.removeClass('bg-gradient-to-r from-green-500 to-emerald-600 bg-gradient-to-r from-yellow-500 to-orange-600 bg-gradient-to-r from-red-500 to-rose-600 text-white');
                             if (newStock > 10) {
                                 stockElement.addClass('bg-gradient-to-r from-green-500 to-emerald-600 text-white');
                             } else if (newStock > 0) {
@@ -2253,7 +2280,7 @@ $grand_total = $cart_total + $tax_amount;
                                     showMessage('warning', `Low stock: ${productName} has only ${newStock} left`);
                                 }
                             } else {
-                                stockElement.addClass('bg-gradient-to-r from-red-500 to-pink-600 text-white');
+                                stockElement.addClass('bg-gradient-to-r from-red-500 to-rose-600 text-white');
                                 showMessage('error', `${productName} is now out of stock`);
                             }
 
@@ -2462,7 +2489,7 @@ $grand_total = $cart_total + $tax_amount;
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        showMessage('success', '✓ Item removed from cart');
+                        showMessage('success', ' Item removed from cart');
                         updateCartDisplay();
                         playSound('success');
                     } else {
@@ -2541,7 +2568,7 @@ $grand_total = $cart_total + $tax_amount;
                             updateButton.removeClass('gradient-bg-success');
                         }, 500);
 
-                        showMessage('success', '✓ Cart updated successfully');
+                        showMessage('success', ' Cart updated successfully');
                         updateCartDisplay();
                         playSound('success');
                     } else {
@@ -2573,7 +2600,7 @@ $grand_total = $cart_total + $tax_amount;
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        showMessage('success', '✓ Cart cleared successfully');
+                        showMessage('success', ' Cart cleared successfully');
                         updateCartDisplay();
                         playSound('success');
                     } else {
@@ -2632,7 +2659,7 @@ $grand_total = $cart_total + $tax_amount;
                             saveButton.removeClass('gradient-bg-success');
                         }, 500);
 
-                        showMessage('success', '✓ Order saved as pending. You can retrieve it from the Pending tab.', true, 5000);
+                        showMessage('success', ' Order saved as pending. You can retrieve it from the Pending tab.', true, 5000);
                         playSound('success');
 
                         // Clear form
@@ -2777,7 +2804,7 @@ $grand_total = $cart_total + $tax_amount;
                                                 Process
                                             </button>
                                             <button onclick="deletePendingOrder(${order.id})" 
-                                                    class="btn-hover-effect px-4 py-2 bg-gradient-to-r from-red-500 to-pink-600 text-white rounded-xl hover:from-red-600 hover:to-pink-700 transition-all duration-300 flex items-center gap-2 text-sm">
+                                                    class="btn-hover-effect px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-xl hover:from-red-600 hover:to-rose-700 transition-all duration-300 flex items-center gap-2 text-sm">
                                                 <i class="fas fa-trash"></i>
                                                 Delete
                                             </button>
@@ -2804,7 +2831,7 @@ $grand_total = $cart_total + $tax_amount;
                     console.error('Load pending orders error:', error);
                     container.html(`
                     <div class="text-center py-8">
-                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-50 to-pink-50 flex items-center justify-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-50 to-rose-50 flex items-center justify-center">
                             <i class="fas fa-exclamation-triangle text-2xl text-red-500"></i>
                         </div>
                         <h4 class="text-lg font-semibold text-gray-700 mb-2">Error Loading Orders</h4>
@@ -2832,7 +2859,7 @@ $grand_total = $cart_total + $tax_amount;
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        showMessage('success', '✓ Order loaded successfully');
+                        showMessage('success', ' Order loaded successfully');
                         updateCartDisplay();
                         closePendingModal();
                         playSound('success');
@@ -2881,7 +2908,7 @@ $grand_total = $cart_total + $tax_amount;
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        showMessage('success', '✓ Order deleted successfully');
+                        showMessage('success', ' Order deleted successfully');
                         loadPendingOrders();
                         updatePendingCount();
                         playSound('success');
@@ -2922,7 +2949,7 @@ $grand_total = $cart_total + $tax_amount;
 
         // Initialize
         $(document).ready(function() {
-            console.log('🚀 POS System Initializing...');
+            console.log(' POS System Initializing...');
             showMessage('info', 'POS System Ready', true, 3000);
 
             // Initial cart display
@@ -3074,12 +3101,12 @@ $grand_total = $cart_total + $tax_amount;
             autoSaveInterval = setInterval(function() {
                 const cartSize = Object.keys(<?php echo json_encode($_SESSION['pos_cart'] ?? []); ?>).length;
                 if (cartSize > 0 && $('#customer_name').val()) {
-                    console.log('💾 Auto-saving cart...');
+                    console.log(' Auto-saving cart...');
                     // Could implement auto-save functionality here
                 }
             }, 60000);
 
-            console.log('✅ POS System Initialized');
+            console.log(' POS System Initialized');
         });
 
         // Clean up on page unload

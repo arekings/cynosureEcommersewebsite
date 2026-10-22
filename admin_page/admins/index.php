@@ -108,7 +108,7 @@ $admins = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?php
                                         switch ($admin['role']) {
                                             case 'super_admin':
-                                                echo 'bg-purple-100 text-purple-800';
+                                                echo 'bg-blue-100 text-blue-800';
                                                 break;
                                             case 'admin':
                                                 echo 'bg-blue-100 text-blue-800';
@@ -158,7 +158,7 @@ $admins = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
-    <?php include '../../footer.php'; ?>
+    <?php include '../footer.php'; ?>
 </body>
 
 </html>

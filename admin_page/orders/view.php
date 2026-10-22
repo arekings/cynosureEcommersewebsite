@@ -30,15 +30,18 @@ if (!$order) {
 
 // Handle status update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+        require_csrf();
     $new_status = $_POST['status'];
     $tracking_number = $_POST['tracking_number'] ?? null;
     $estimated_delivery = $_POST['estimated_delivery'] ?? null;
 
     if (updateOrderStatus($conn, $order_id, $new_status, $tracking_number, $estimated_delivery)) {
 
-        // Update stock when order is delivered
-        if ($new_status === 'delivered' && getSetting($conn, 'auto_update_stock', 1)) {
-            updateProductStock($conn, $order_id);
+        // Stock is reserved when the order is placed and is returned if the
+        // payment fails, so the delivered transition must not adjust it again.
+        // Cancelling an order releases the reservation exactly once.
+        if ($new_status === 'cancelled' && $order['payment_status'] !== 'paid') {
+            restoreProductStock($conn, $order_id);
         }
 
         // Send email notifications based on status
@@ -152,6 +155,7 @@ $shipping_address = json_decode($order['shipping_address'], true);
 
                     <!-- Status Update Form -->
                     <form method="POST" class="border-t pt-4">
+                <?php echo csrf_field(); ?>
                         <div class="flex items-center space-x-4">
                             <label class="text-sm font-medium text-gray-700">Update Status:</label>
                             <select name="status" class="border border-gray-300 rounded px-3 py-1">
@@ -233,8 +237,8 @@ $shipping_address = json_decode($order['shipping_address'], true);
                                 <p><?php echo htmlspecialchars($shipping_address['address']); ?></p>
                                 <p><?php echo htmlspecialchars($shipping_address['city'] . ', ' . $shipping_address['state'] . ' ' . $shipping_address['zip_code']); ?></p>
                                 <p><?php echo htmlspecialchars($shipping_address['country']); ?></p>
-                                <p class="mt-2">📞 <?php echo htmlspecialchars($shipping_address['phone']); ?></p>
-                                <p>✉️ <?php echo htmlspecialchars($shipping_address['email']); ?></p>
+                                <p class="mt-2"><i class="fas fa-phone text-slate-400"></i> <?php echo htmlspecialchars($shipping_address['phone']); ?></p>
+                                <p><i class="fas fa-envelope text-slate-400"></i> <?php echo htmlspecialchars($shipping_address['email']); ?></p>
                             </div>
                         </div>
 

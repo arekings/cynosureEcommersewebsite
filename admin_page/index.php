@@ -29,7 +29,7 @@ $top_products_query = "
     SELECT p.id, p.name, p.price,
            (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as image_url,
            SUM(oi.quantity) as total_sold,
-           SUM(oi.total_price) as total_revenue
+           SUM(oi.subtotal) as total_revenue
     FROM products p
     LEFT JOIN order_items oi ON p.id = oi.product_id
     LEFT JOIN orders o ON oi.order_id = o.id 
@@ -235,12 +235,12 @@ logAdminAction($conn, 'dashboard_access', 'Accessed admin dashboard');
                         <p class="text-sm text-gray-500 font-medium mb-1">Total Customers</p>
                         <p class="text-2xl font-bold text-gray-800"><?php echo $stats['total_customers']; ?></p>
                         <div class="flex items-center mt-2">
-                            <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded-full">
+                            <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
                                 Registered Users
                             </span>
                         </div>
                     </div>
-                    <div class="p-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl">
+                    <div class="p-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl">
                         <i class="fas fa-users text-white text-lg"></i>
                     </div>
                 </div>
@@ -289,7 +289,7 @@ logAdminAction($conn, 'dashboard_access', 'Accessed admin dashboard');
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
                 <div class="mb-6">
                     <h2 class="text-lg font-semibold text-gray-800 flex items-center">
-                        <i class="fas fa-chart-pie mr-2 text-purple-500"></i>Order Status
+                        <i class="fas fa-chart-pie mr-2 text-blue-500"></i>Order Status
                     </h2>
                     <p class="text-sm text-gray-500 mt-1">Distribution by status</p>
                 </div>
@@ -489,8 +489,8 @@ logAdminAction($conn, 'dashboard_access', 'Accessed admin dashboard');
                         <p class="text-xs text-gray-600 mt-1">In-store sales</p>
                     </a>
 
-                    <a href="orders/" class="group bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-4 text-center hover:shadow-md transition-all">
-                        <div class="w-10 h-10 mx-auto mb-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <a href="orders/" class="group bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 text-center hover:shadow-md transition-all">
+                        <div class="w-10 h-10 mx-auto mb-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
                             <i class="fas fa-shopping-cart text-white"></i>
                         </div>
                         <p class="font-medium text-gray-800">Manage Orders</p>

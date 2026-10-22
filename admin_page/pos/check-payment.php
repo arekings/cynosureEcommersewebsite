@@ -1,15 +1,32 @@
 <?php
 // check-payment.php
-include '../../config.php';
-include '../../database.php';
-include '../../mpesa-config.php';
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../auth-config.php';
+require_once __DIR__ . '/../../database.php';
+require_once __DIR__ . '/../../mpesa-config.php';
 
-$database = new Database();
-$conn = $database->getConnection();
+// Only a signed in administrator may confirm or fail a payment.
+bootstrap_session();
+
+if (!isAdminLoggedIn()) {
+    http_response_code(403);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'message' => 'Your session has expired. Please sign in again.']);
+    exit;
+}
+
+$conn = db_connect_or_exit();
 $mpesa = new Mpesa();
 
 $order_id = intval($_POST['order_id'] ?? 0);
 $checkout_request_id = $_POST['checkout_request_id'] ?? '';
+
+if ($order_id <= 0 || $checkout_request_id === '') {
+    http_response_code(400);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'message' => 'The order and the checkout request are required']);
+    exit;
+}
 
 // Debug logging
 error_log("MPESA CHECK: Starting payment check for order $order_id, checkout $checkout_request_id");

@@ -42,6 +42,7 @@ if (!$admin) {
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $username = trim($_POST['username']);
     $email = trim($_POST['email']);
     $password = $_POST['password'];
@@ -186,6 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <form method="POST" class="p-6 space-y-6">
+                <?php echo csrf_field(); ?>
                     <!-- Basic Information -->
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800 mb-4">Account Information</h3>

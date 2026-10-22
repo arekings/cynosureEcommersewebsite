@@ -5,9 +5,9 @@ use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\SMTP;
 
 // Include config to get SITE_URL constant
-include 'config.php';
+include_once __DIR__ . '/config.php';
 
-require_once 'vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 class EmailService
 {
@@ -17,21 +17,26 @@ class EmailService
     {
         $this->mail = new PHPMailer(true);
 
-        // Server settings - UPDATE THESE WITH YOUR EMAIL CREDENTIALS
+        // Server settings. The credentials live in the environment so that no
+        // secret is stored in the repository.
         $this->mail->isSMTP();
-        $this->mail->Host       = 'smtp.gmail.com'; // Replace with your SMTP server
-        $this->mail->SMTPAuth   = true;
-        $this->mail->Username   = 'bamstartech@gmail.com'; // Replace with your email
-        $this->mail->Password   = 'lnjw koif jiid oyxz'; // Replace with your app password
-        $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $this->mail->Port       = 587;
+        $this->mail->Host       = (string) env('MAIL_HOST', 'smtp.gmail.com');
+        $this->mail->SMTPAuth   = env_bool('MAIL_SMTPAUTH', true);
+        $this->mail->Username   = (string) env('MAIL_USERNAME', '');
+        $this->mail->Password   = (string) env('MAIL_PASSWORD', '');
+        $this->mail->SMTPSecure = (string) env('MAIL_ENCRYPTION', 'tls');
+        $this->mail->Port       = env_int('MAIL_PORT', 587);
+        $this->mail->Timeout    = env_int('MAIL_TIMEOUT', 15);
 
         // Sender info
-        $this->mail->setFrom('noreply@cynosuremarket.com', 'Cynosure Market');
+        $this->mail->setFrom(
+            (string) env('MAIL_FROM_ADDRESS', 'noreply@cynosureventures.co.ke'),
+            (string) env('MAIL_FROM_NAME', defined('SITE_NAME') ? SITE_NAME : 'Cynosure Ventures')
+        );
         $this->mail->isHTML(true);
 
         // Debug mode (set to 0 in production)
-        $this->mail->SMTPDebug = 0;
+        $this->mail->SMTPDebug = env_int('MAIL_DEBUG', 0);
     }
 
     public function sendOrderConfirmation($order_data, $customer_email, $customer_name)
@@ -77,7 +82,7 @@ class EmailService
             $this->mail->addAddress($user_email, $user_name);
             $this->mail->Subject = 'Password Reset Request - Cynosure Market';
 
-            $reset_link = SITE_URL . "/reset-password.php?token=" . $reset_token;
+            $reset_link = SHOP_URL . "/reset-password.php?token=" . $reset_token;
             $email_content = $this->generatePasswordResetEmail($user_name, $reset_link);
             $this->mail->Body = $email_content;
             $this->mail->AltBody = "Click here to reset your password: " . $reset_link;
@@ -93,7 +98,7 @@ class EmailService
 
     private function generateOrderConfirmationEmail($order_data)
     {
-        $tracking_url = SITE_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
+        $tracking_url = SHOP_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
 
         return '
     <!DOCTYPE html>
@@ -115,7 +120,7 @@ class EmailService
     <body>
         <div class="container">
             <div class="header">
-                <h1>Order Confirmed! 🎉</h1>
+                <h1>Order Confirmed! </h1>
                 <p>Thank you for shopping with Cynosure Market</p>
             </div>
             <div class="content">
@@ -124,7 +129,7 @@ class EmailService
                 
                 <!-- Enhanced Tracking Section -->
                 <div class="tracking-section">
-                    <h3 style="color: #1e40af; margin-top: 0;">📦 Track Your Order</h3>
+                    <h3 style="color: #1e40af; margin-top: 0;"> Track Your Order</h3>
                     <p style="color: #374151; margin-bottom: 15px;">
                         You can track your order anytime using your order number:
                     </p>
@@ -133,7 +138,7 @@ class EmailService
                     </div>
                     <p style="text-align: center; margin: 20px 0;">
                         <a href="' . $tracking_url . '" class="tracking-button">
-                            🚀 Track Your Order Status
+                             Track Your Order Status
                         </a>
                     </p>
                     <p style="color: #6b7280; font-size: 14px; text-align: center;">
@@ -153,7 +158,7 @@ class EmailService
                 </div>
                 
                 <div style="background: #f0fdf4; padding: 15px; border-radius: 5px; margin: 20px 0;">
-                    <h4 style="color: #065f46; margin-top: 0;">📬 What\'s Next?</h4>
+                    <h4 style="color: #065f46; margin-top: 0;"> What\'s Next?</h4>
                     <p style="color: #065f46; margin: 5px 0;">1. We\'ll prepare your order</p>
                     <p style="color: #065f46; margin: 5px 0;">2. You\'ll receive shipping updates</p>
                     <p style="color: #065f46; margin: 5px 0;">3. Track delivery progress using the link above</p>
@@ -179,7 +184,7 @@ class EmailService
 
     private function generatePlainTextOrderConfirmation($order_data)
     {
-        $tracking_url = SITE_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
+        $tracking_url = SHOP_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
 
         return "
             ORDER CONFIRMATION - Cynosure Market
@@ -188,7 +193,7 @@ class EmailService
 
             Your order has been successfully placed and is being processed.
 
-            📦 TRACK YOUR ORDER
+             TRACK YOUR ORDER
             Order Number: " . $order_data['order_number'] . "
             Track your order here: " . $tracking_url . "
 
@@ -318,15 +323,15 @@ class EmailService
     private function generateOrderStatusUpdateEmail($order_data, $new_status)
     {
         $status_messages = [
-            'confirmed' => ['icon' => '✅', 'title' => 'Order Confirmed', 'message' => 'Your order has been confirmed and is being processed.'],
-            'processing' => ['icon' => '🔄', 'title' => 'Order Processing', 'message' => 'We\'re preparing your items for shipment.'],
-            'shipped' => ['icon' => '🚚', 'title' => 'Order Shipped', 'message' => 'Your order has been shipped and is on its way!'],
-            'delivered' => ['icon' => '🎉', 'title' => 'Order Delivered', 'message' => 'Your order has been delivered successfully.']
+            'confirmed' => ['icon' => '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1d4ed8;"></span>', 'title' => 'Order Confirmed', 'message' => 'Your order has been confirmed and is being processed.'],
+            'processing' => ['icon' => '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#b45309;"></span>', 'title' => 'Order Processing', 'message' => 'We\'re preparing your items for shipment.'],
+            'shipped' => ['icon' => '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4f46e5;"></span>', 'title' => 'Order Shipped', 'message' => 'Your order has been shipped and is on its way!'],
+            'delivered' => ['icon' => '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#047857;"></span>', 'title' => 'Order Delivered', 'message' => 'Your order has been delivered successfully.']
         ];
 
-        $status_info = $status_messages[$new_status] ?? ['icon' => '📦', 'title' => 'Order Updated', 'message' => 'Your order status has been updated.'];
+        $status_info = $status_messages[$new_status] ?? ['icon' => '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#475569;"></span>', 'title' => 'Order Updated', 'message' => 'Your order status has been updated.'];
 
-        $tracking_url = SITE_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
+        $tracking_url = SHOP_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
 
         return '
     <!DOCTYPE html>
@@ -385,7 +390,7 @@ class EmailService
 
         $status_info = $status_messages[$new_status] ?? ['title' => 'Order Updated', 'message' => 'Your order status has been updated.'];
 
-        $tracking_url = SITE_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
+        $tracking_url = SHOP_URL . '/track-order.php?tracking_id=' . $order_data['order_number'];
 
         return "
 ORDER STATUS UPDATE - Cynosure Market

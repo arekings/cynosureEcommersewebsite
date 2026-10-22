@@ -16,6 +16,7 @@ $categories = getCategories($conn);
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
     $price = floatval($_POST['price']);
@@ -172,6 +173,7 @@ function createAssetsDirectory()
 
             <div class="bg-white rounded-lg shadow-sm border border-gray-200">
                 <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+                <?php echo csrf_field(); ?>
                     <!-- Basic Information -->
                     <div>
                         <h2 class="text-xl font-semibold text-gray-800 mb-4">Basic Information</h2>

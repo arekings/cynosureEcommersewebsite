@@ -31,7 +31,7 @@ $stmt->execute();
 $sales_report = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // Get top products
-$products_query = "SELECT p.name, SUM(oi.quantity) as total_sold, SUM(oi.total_price) as revenue
+$products_query = "SELECT p.name, SUM(oi.quantity) as total_sold, SUM(oi.subtotal) as revenue
                    FROM order_items oi
                    JOIN products p ON oi.product_id = p.id
                    JOIN orders o ON oi.order_id = o.id
@@ -153,8 +153,8 @@ $monthly_data = array_reverse($monthly_data); // Reverse to show chronological o
 
             <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
                 <div class="flex items-center">
-                    <div class="bg-purple-100 p-3 rounded-lg mr-4">
-                        <i class="fas fa-users text-purple-600 text-xl"></i>
+                    <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
                     </div>
                     <div>
                         <p class="text-sm text-gray-600">Unique Customers</p>
@@ -250,7 +250,7 @@ $monthly_data = array_reverse($monthly_data); // Reverse to show chronological o
                     <i class="fas fa-file-csv mr-2"></i> Export Products Report
                 </a>
                 <a href="export.php?type=customers&start_date=<?php echo $start_date; ?>&end_date=<?php echo $end_date; ?>"
-                    class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
+                    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
                     <i class="fas fa-file-pdf mr-2"></i> Export Customers Report
                 </a>
             </div>

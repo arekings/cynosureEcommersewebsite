@@ -1,97 +1,86 @@
 <?php
 /**
  * XML Sitemap Generator
- * Dynamically generates XML sitemap for Cynosure Market
+ * Dynamically generates the XML sitemap for Cynosure Ventures.
+ *
+ * The site is published with the corporate landing pages at the root, the
+ * marketplace under /shop/ and the staff panel under /admin (which is
+ * excluded from indexing).
  */
 
-// Include configuration
-require_once 'config.php';
-require_once 'database.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/database.php';
 
-// Set content type to XML
 header('Content-Type: application/xml; charset=utf-8');
 
-// Get base URL
-$base_url = 'https://cynosureventures.co.ke';
+$base_url = rtrim(SITE_URL, '/');
+$shop_url = rtrim(SHOP_URL, '/');
 
-// Start XML output
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
-// Static pages
+/**
+ * Emit a single <url> entry.
+ */
+function sitemap_entry($loc, $lastmod, $changefreq, $priority)
+{
+    echo "  <url>\n";
+    echo '    <loc>' . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n";
+    echo '    <lastmod>' . htmlspecialchars($lastmod, ENT_XML1, 'UTF-8') . "</lastmod>\n";
+    echo '    <changefreq>' . $changefreq . "</changefreq>\n";
+    echo '    <priority>' . $priority . "</priority>\n";
+    echo "  </url>\n";
+}
+
+// Corporate pages published at the site root.
 $static_pages = [
-    ['url' => '', 'priority' => '1.0', 'changefreq' => 'daily'],
-    ['url' => 'products.php', 'priority' => '0.9', 'changefreq' => 'daily'],
-    ['url' => 'about.php', 'priority' => '0.6', 'changefreq' => 'monthly'],
-    ['url' => 'contact.php', 'priority' => '0.6', 'changefreq' => 'monthly'],
-    ['url' => 'services.php', 'priority' => '0.6', 'changefreq' => 'monthly'],
+    ['', '1.0', 'weekly'],
+    ['about.php', '0.8', 'monthly'],
+    ['services.php', '0.8', 'monthly'],
+    ['contact.php', '0.7', 'monthly'],
+    ['logistics.php', '0.8', 'monthly'],
+    ['agriculture.php', '0.8', 'monthly'],
+    ['technology.php', '0.8', 'monthly'],
 ];
 
 foreach ($static_pages as $page) {
-    echo '  <url>' . "\n";
-    echo '    <loc>' . $base_url . '/' . $page['url'] . '</loc>' . "\n";
-    echo '    <lastmod>' . date('Y-m-d') . '</lastmod>' . "\n";
-    echo '    <changefreq>' . $page['changefreq'] . '</changefreq>' . "\n";
-    echo '    <priority>' . $page['priority'] . '</priority>' . "\n";
-    echo '  </url>' . "\n";
+    sitemap_entry($base_url . '/' . $page[0], date('Y-m-d'), $page[2], $page[1]);
 }
 
-// Dynamic product pages
+// Marketplace pages.
+$shop_pages = [
+    ['index.php', '0.9', 'daily'],
+    ['products.php', '0.9', 'daily'],
+    ['track-order.php', '0.5', 'monthly'],
+    ['login.php', '0.4', 'monthly'],
+    ['register.php', '0.4', 'monthly'],
+];
+
+foreach ($shop_pages as $page) {
+    sitemap_entry($shop_url . '/' . $page[0], date('Y-m-d'), $page[2], $page[1]);
+}
+
 try {
     $db = new Database();
     $conn = $db->getConnection();
-    
-    // Get all active products
-    $query = "SELECT id, name, updated_at FROM products WHERE status = 'active' ORDER BY id DESC";
-    $result = $conn->query($query);
-    
-    if ($result && $result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            $product_url = $base_url . '/product-detail.php?id=' . $row['id'];
+
+    // Product pages. The catalogue has no status flag, so every product is listed.
+    $query = "SELECT id, updated_at FROM products ORDER BY id DESC";
+    foreach ($conn->query($query) as $row) {
+        $lastmod = !empty($row['updated_at']) ? date('Y-m-d', strtotime($row['updated_at'])) : date('Y-m-d');
+        sitemap_entry($shop_url . '/product-detail.php?id=' . (int) $row['id'], $lastmod, 'weekly', '0.8');
+    }
+
+    // Active category listings.
+    $check_table = $conn->query("SHOW TABLES LIKE 'categories'");
+    if ($check_table && $check_table->rowCount() > 0) {
+        $query = "SELECT id, updated_at FROM categories WHERE status = 'active' ORDER BY id";
+        foreach ($conn->query($query) as $row) {
             $lastmod = !empty($row['updated_at']) ? date('Y-m-d', strtotime($row['updated_at'])) : date('Y-m-d');
-            
-            echo '  <url>' . "\n";
-            echo '    <loc>' . $product_url . '</loc>' . "\n";
-            echo '    <lastmod>' . $lastmod . '</lastmod>' . "\n";
-            echo '    <changefreq>weekly</changefreq>' . "\n";
-            echo '    <priority>0.8</priority>' . "\n";
-            echo '  </url>' . "\n";
+            sitemap_entry($shop_url . '/products.php?category=' . (int) $row['id'], $lastmod, 'weekly', '0.7');
         }
     }
 } catch (Exception $e) {
-    // Log error but continue
     error_log('Sitemap generation error: ' . $e->getMessage());
 }
 
-// Category pages (if you have categories)
-try {
-    $db = new Database();
-    $conn = $db->getConnection();
-    
-    // Check if categories table exists
-    $check_table = $conn->query("SHOW TABLES LIKE 'categories'");
-    if ($check_table && $check_table->num_rows > 0) {
-        $query = "SELECT id, name, updated_at FROM categories WHERE status = 'active' ORDER BY id";
-        $result = $conn->query($query);
-        
-        if ($result && $result->num_rows > 0) {
-            while ($row = $result->fetch_assoc()) {
-                $category_url = $base_url . '/products.php?category=' . $row['id'];
-                $lastmod = !empty($row['updated_at']) ? date('Y-m-d', strtotime($row['updated_at'])) : date('Y-m-d');
-                
-                echo '  <url>' . "\n";
-                echo '    <loc>' . $category_url . '</loc>' . "\n";
-                echo '    <lastmod>' . $lastmod . '</lastmod>' . "\n";
-                echo '    <changefreq>weekly</changefreq>' . "\n";
-                echo '    <priority>0.7</priority>' . "\n";
-                echo '  </url>' . "\n";
-            }
-        }
-    }
-} catch (Exception $e) {
-    // Log error but continue
-    error_log('Sitemap categories error: ' . $e->getMessage());
-}
-
-echo '</urlset>';
-?>
+echo "</urlset>\n";
